@@ -295,7 +295,7 @@ export function Landing() {
               <span>{t.hero.tileChowks}</span>
             </div>
             <div className="lp-bento-tile lp-tile-black">
-              <b>30 Langs</b>
+              <b>14 Langs</b>
               <span>{t.hero.tileLangsSub}</span>
             </div>
           </div>
@@ -319,14 +319,14 @@ export function Landing() {
           <span>★ GOVT. ID &amp; AADHAAR CHECKED</span>
           <span>★ WAGES HELD IN ESCROW</span>
           <span>★ 9:30 AM CREW GUARANTEE</span>
-          <span>★ 30 INDIAN LANGUAGES &amp; DIALECTS</span>
+          <span>★ 14 INDIAN LANGUAGES + 16 DIALECTS</span>
           <span>★ GST PRO-FORMA &amp; WAGE REGISTER</span>
           <span>★ 90-DAY BOCW WELFARE RECORD</span>
           <span>★ TWILIO REAL PHONE LINE</span>
           <span>★ GOVT. ID &amp; AADHAAR CHECKED</span>
           <span>★ WAGES HELD IN ESCROW</span>
           <span>★ 9:30 AM CREW GUARANTEE</span>
-          <span>★ 30 INDIAN LANGUAGES &amp; DIALECTS</span>
+          <span>★ 14 INDIAN LANGUAGES + 16 DIALECTS</span>
           <span>★ GST PRO-FORMA &amp; WAGE REGISTER</span>
         </div>
       </div>
@@ -502,7 +502,7 @@ export function Landing() {
         </div>
         <ul className="lp-badges">
           <li>Real phone line (Twilio)</li>
-          <li>30 Indian Languages &amp; Dialects</li>
+          <li>14 Indian Languages + 16 Dialects</li>
           <li>48 automated tests</li>
           <li>Zero-key fallback built in</li>
         </ul>
@@ -511,7 +511,7 @@ export function Landing() {
       {/* 30 Supported Languages — Clicking switches the whole website + voice language */}
       <section className="lp-section" id="languages">
         <div className="lp-sec-head">
-          <span className="lp-kicker-mono">30 LANGUAGES &amp; DIALECTS</span>
+          <span className="lp-kicker-mono">14 LANGUAGES + 16 DIALECTS</span>
           <h2>
             {t.sec.languagesTitle}
             <small>{t.sec.languagesSub}</small>
@@ -696,7 +696,7 @@ export function Landing() {
               <b>Demo Coverage:</b> Noida Sector 62 &amp; 63 · Laxmi Nagar, Delhi NCR (built for pan-India chowks)
             </p>
             <p>
-              <b>Voice Languages:</b> 30 Indian languages &amp; dialects
+              <b>Voice Languages:</b> 14 Indian languages with their own call script; 16 more regional languages and dialects answered in the closest one
             </p>
             <p>
               <b>Repository:</b>{' '}

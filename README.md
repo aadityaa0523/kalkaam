@@ -10,7 +10,7 @@ A contractor books a crew with one voice note and pays wages + a 12% service fee
 
 Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**.
 
-> Status: working end to end. Neo-brutalist bento landing page, live split-screen demo (worker phone, contractor desk, verified record), voice calls & full-site translation across **30 Indian languages and dialects** (browser Web Speech + 1-tap voice replies or a real Twilio line), crew guarantee with no-show replacement, wages + 12% fee held up front, same-day release, GST pro-forma invoices, CSV wage register, Mukadam/SP portal, Admin & Operations panel, SQLite inquiry intake, and the 90-day BOCW certificate. **48 automated tests.**
+> Status: working end to end. Neo-brutalist bento landing page, live split-screen demo (worker phone, contractor desk, verified record), voice calls and the website in **14 Indian languages**, with 16 more regional languages and dialects answered in the closest of those 14 (browser Web Speech + 1-tap voice replies or a real Twilio line), crew guarantee with no-show replacement, wages + 12% fee held up front, same-day release, GST pro-forma invoices, CSV wage register, Mukadam/SP portal, Admin & Operations panel, SQLite inquiry intake, and the 90-day BOCW certificate. **48 automated tests.**
 
 ## Run it
 

@@ -173,7 +173,7 @@ function App() {
             <img className="lp-brand-img" src="/kalkaam-logo.jpg" alt="" width="34" height="34" />
             <div>
               <span className="brand-hi">{t.brandSub}</span>
-              <span className="brand-en">Kal Kaam · 30 Languages</span>
+              <span className="brand-en">Kal Kaam · 14 Languages</span>
             </div>
           </a>
           <div className="header-badges">
