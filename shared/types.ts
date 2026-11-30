@@ -76,7 +76,8 @@ export interface JobParseResponse {
   unclear: string[]; // parts of the sentence the parser could not use
 }
 
-// POST /api/jobs  body: { contractor_id: string, jobs: JobDraft[] } -> { jobs: Job[], held_amount: number }
+// POST /api/jobs  body: { contractor_id: string, jobs: JobDraft[] }
+//   -> { jobs: Job[], held_amount: number (wages), fee_pct: number, fee_amount: number, total_charged: number }
 export type AssignmentStatus = 'offered' | 'accepted' | 'declined' | 'checked_in' | 'done' | 'paid';
 
 export interface Assignment {
@@ -107,9 +108,19 @@ export interface WageSlip {
 }
 
 export interface CompleteResponse {
-  released_total: number;
+  released_total: number; // wages paid to workers
+  fee_earned: number; // Kal Kaam's service fee on those wages
   slips: WageSlip[];
 }
+
+// POST /api/assignments/:id/no-show -> NoShowResponse
+// Frees the spot of a worker who accepted but did not check in, so a standby worker can take it.
+export interface NoShowResponse {
+  freed: boolean;
+  standby: number; // matching workers who can be offered the spot now
+}
+
+// GET /api/contractors/:id/register.csv -> wage register (date, worker, hours, wage, slip) as CSV
 
 // ---------- Worker record and 90-day certificate ----------
 

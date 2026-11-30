@@ -40,6 +40,9 @@ export function openDb(path = ':memory:'): DatabaseSync {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  // Migration for databases created before the crew guarantee existed.
+  const cols = db.prepare('PRAGMA table_info(assignment)').all() as { name: string }[];
+  if (!cols.some((c) => c.name === 'no_show')) db.exec('ALTER TABLE assignment ADD COLUMN no_show INTEGER NOT NULL DEFAULT 0');
   return db;
 }
 

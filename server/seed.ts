@@ -15,6 +15,7 @@ const WORKERS = [
   ['w-abdul', 'Abdul Rahman', '+910000000003', 'hi', ['beldar', 'helper'], 'ch-noida-63', 500, 0.88],
   ['w-mithun', 'Mithun Das', '+910000000004', 'bn', ['painter'], 'ch-laxmi', 700, 0.9],
   ['w-pappu', 'Pappu Yadav', '+910000000005', 'hi', ['helper', 'loading'], 'ch-noida-63', 520, 0.85],
+  ['w-suresh', 'Suresh Pal', '+910000000006', 'hi', ['mistri'], 'ch-noida-63', 720, 0.93], // standby mason
 ] as const;
 
 const CONTRACTORS = [

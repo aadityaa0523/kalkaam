@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { turn } from './callflow.ts';
 import { today } from './dates.ts';
 import { HttpError, openDb } from './db.ts';
-import { checkin, complete, listJobs, postJobs } from './jobs.ts';
+import { checkin, complete, listJobs, noShow, postJobs, wageRegisterCsv } from './jobs.ts';
 import { areas } from './match.ts';
 import { parseJobs } from './parse.ts';
 import { ensureDemoJobs, resetDemo, seed } from './seed.ts';
@@ -93,6 +93,14 @@ app.get('/api/contractors/:id/jobs', (req, res) => {
 
 app.post('/api/assignments/:id/checkin', (req, res) => {
   res.json(checkin(db, req.params.id, str(req.body?.otp, 'otp', 8)));
+});
+
+app.post('/api/assignments/:id/no-show', (req, res) => {
+  res.json(noShow(db, req.params.id));
+});
+
+app.get('/api/contractors/:id/register.csv', (req, res) => {
+  res.type('text/csv').attachment(`kalkaam-wage-register-${req.params.id}.csv`).send(wageRegisterCsv(db, req.params.id));
 });
 
 app.post('/api/jobs/:id/complete', (req, res) => {

@@ -9,7 +9,7 @@ test('seed loads sample data once', () => {
   seed(db); // second call must not duplicate rows
   const n = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n;
   assert.equal(n('chowk'), 3);
-  assert.equal(n('worker'), 5);
+  assert.equal(n('worker'), 6);
   assert.equal(n('contractor'), 2);
   assert.equal(n('workday'), RAMESH_SEED_DAYS);
 });

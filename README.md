@@ -1,10 +1,14 @@
 # Kal Kaam
 
-**A voice-only work exchange for India's daily-wage workers.** A worker calls, says what work they do and where, and gets tomorrow's job, a guaranteed wage and a verified record of every day worked. That record builds towards the 90-day work certificate that construction-worker welfare boards require.
+**Guaranteed construction crews, paid the same day, booked by voice.**
+
+A contractor books a crew with one voice note and pays wages + a 12% service fee up front. Kal Kaam guarantees the crew shows up (anyone who doesn't check in is replaced from the standby pool), pays every worker the same evening, and produces the wage slips and wage register the labour codes ask for.
+
+**For workers, it's a voice-only work exchange.** A worker calls, says what work they do and where, and gets tomorrow's job, a guaranteed wage and a verified record of every day worked. That record builds towards the 90-day work certificate that construction-worker welfare boards require.
 
 Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**.
 
-> Status: the server is working. A worker's voice call (Hindi, Bengali, English), contractor jobs with OTP check-in and wage release, and the 90-day work record and certificate are built. The web screens are in progress.
+> Status: working end to end. Landing page, a live split-screen demo (worker phone, contractor desk, verified record), voice calls in Hindi, Bengali and English (browser or a real Twilio line), crew guarantee with no-show replacement, wages + 12% fee held up front, same-day release, wage register, and the 90-day certificate.
 
 ## Run it
 
@@ -29,7 +33,7 @@ npm test        # tests
 
 ## Sample data
 
-Everything in `server/seed.ts` is made up: 3 chowks, 5 workers, 2 contractors, 3 open jobs for tomorrow, and 89 verified work days for "Ramesh", so finishing one demo job takes him to 90 and unlocks the certificate.
+Everything in `server/seed.ts` is made up: 3 chowks, 6 workers (including a standby mason), 2 contractors, 3 open jobs for tomorrow, and 89 verified work days for "Ramesh", so finishing one demo job takes him to 90 and unlocks the certificate.
 
 To reset the demo, stop the server and delete the `data/` folder. With Docker, run `docker compose down -v`.
 

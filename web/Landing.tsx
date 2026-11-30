@@ -41,15 +41,16 @@ export function Landing() {
 
       <section className="lp-hero">
         <div className="lp-hero-text">
-          <p className="lp-kicker">लेबर चौक के मज़दूरों के लिए · For India's labour-chowk workers</p>
+          <p className="lp-kicker">ठेकेदार और मज़दूर, दोनों के लिए · For construction contractors and their crews</p>
           <h1>
             <span className="lp-h1-hi">कल का काम,<br />आज एक कॉल में।</span>
-            <span className="lp-h1-en">Tomorrow's work, booked in one phone call.</span>
+            <span className="lp-h1-en">Guaranteed construction crews, paid the same day, booked by voice.</span>
           </h1>
           <p className="lp-lede">
-            Any phone, no app. The worker speaks, gets a confirmed job, and the contractor's
-            money is <b>held before the day starts</b>. Every verified day builds the 90-day
-            record that unlocks welfare already owed to them.
+            A contractor books a crew with one voice note and pays <b>wages + 12% up front</b>.
+            Kal Kaam guarantees the crew shows up, or <b>replaces them by 9:30</b>, and pays every
+            worker that evening. Workers need only a phone call: no app, no reading. Every verified
+            day builds the 90-day record that unlocks welfare already owed to them.
           </p>
           <div className="lp-ctas">
             <a className="lp-btn" href="#demo">दोनों तरफ लाइव देखें · See both sides live</a>
@@ -117,11 +118,12 @@ export function Landing() {
       <section className="lp-section lp-why" id="why">
         <h2><span>सिर्फ यहाँ</span> What only Kal Kaam does</h2>
         <div className="lp-grid">
-          <div><h3>Wages held up front</h3><p>The contractor pays before the day starts; the worker is paid that evening. Job apps don't touch daily cash.</p></div>
-          <div><h3>Works on any phone</h3><p>A real phone line in Hindi, Bengali and English. No smartphone, no app, no reading needed.</p></div>
-          <div><h3>Crews for chowk contractors</h3><p>One voice note books ten helpers and two masons. Built for the chowk, not one-off home repairs.</p></div>
-          <div><h3>Days that are verified, not claimed</h3><p>A day counts only after OTP check-in and contractor confirmation, so the record can stand up.</p></div>
+          <div><h3>A crew guarantee, not a job listing</h3><p>Your crew checks in with their code by 9 am. Anyone who doesn't is replaced from the standby pool at that chowk.</p></div>
+          <div><h3>Wages held, paid the same evening</h3><p>The contractor pays wages + 12% before the day starts. Workers are paid that evening, so nobody chases cash and nobody skips us.</p></div>
+          <div><h3>Works on any phone</h3><p>A real phone line in Hindi, Bengali and English. Built for chowk workers on basic phones, whom every app-first rival misses.</p></div>
+          <div><h3>Paperwork done</h3><p>Every paid day becomes a wage slip and a line in the wage register the labour codes ask for, plus a verified record toward the worker's 90-day welfare card.</p></div>
         </div>
+        <p className="lp-model"><b>How Kal Kaam earns:</b> a 12% service fee on the wage bill, the model behind Instawork and Wonolo. A ₹750 day earns ₹90.</p>
       </section>
 
       <section className="lp-section lp-proof" aria-label="Live numbers">
@@ -135,7 +137,7 @@ export function Landing() {
         <ul className="lp-badges">
           <li>Real phone line (Twilio)</li>
           <li>Hindi · Bengali · English</li>
-          <li>30 automated tests</li>
+          <li>36 automated tests</li>
           <li>Runs with no API keys</li>
         </ul>
         <p className="lp-note">Sample workers and contractors · payments are simulated · nothing here is a real person.</p>

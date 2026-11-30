@@ -10,6 +10,7 @@ import type {
   JobOffer,
   JobParseResponse,
   Lang,
+  NoShowResponse,
   Skill,
   WageSlip,
   Workday,
@@ -37,8 +38,13 @@ export interface HealthResponse {
 
 export interface CreateJobsResponse {
   jobs: Job[];
-  held_amount: number;
+  held_amount: number; // wages
+  fee_pct: number;
+  fee_amount: number;
+  total_charged: number; // wages + fee, held before the day starts
 }
+
+const MOCK_FEE_PCT = 12;
 
 export function isMockMode(): boolean {
   const viteMock = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_MOCK;
@@ -760,7 +766,8 @@ function mockCreateJobs(contractorId: string, drafts: JobDraft[]): CreateJobsRes
   });
 
   const held_amount = drafts.reduce((sum, d) => sum + d.count * d.rate, 0);
-  return { jobs: created, held_amount };
+  const fee_amount = Math.round((held_amount * MOCK_FEE_PCT) / 100);
+  return { jobs: created, held_amount, fee_pct: MOCK_FEE_PCT, fee_amount, total_charged: held_amount + fee_amount };
 }
 
 function mockCheckinAssignment(assignmentId: string, otp: string): Assignment {
@@ -812,7 +819,7 @@ function mockCompleteJob(jobId: string, attendance: { assignment_id: string; hou
     }
   }
   job.status = 'done';
-  return { released_total, slips };
+  return { released_total, fee_earned: Math.round((released_total * MOCK_FEE_PCT) / 100), slips };
 }
 
 function mockWorkerRecord(workerId: string): WorkerRecord {
@@ -974,6 +981,19 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ otp }),
     });
+  },
+
+  async markNoShow(assignmentId: string): Promise<NoShowResponse> {
+    if (isMockMode()) return { freed: true, standby: 2 };
+    return requestJson<NoShowResponse>(`/api/assignments/${encodeURIComponent(assignmentId)}/no-show`, {
+      method: 'POST',
+      body: '{}',
+    });
+  },
+
+  // Plain link: the browser downloads the CSV. Not available in mock mode.
+  wageRegisterUrl(contractorId: string): string | null {
+    return isMockMode() ? null : `/api/contractors/${encodeURIComponent(contractorId)}/register.csv`;
   },
 
   async completeJob(

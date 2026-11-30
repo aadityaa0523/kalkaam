@@ -164,7 +164,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
       setUnclear([]);
       setNoteText('');
       setPostBanner(
-        `${res.jobs.length} काम पोस्ट हो गए और ₹${res.held_amount} मजदूरी जमा (होल्ड) हो गई। / Posted ${res.jobs.length} job(s), ₹${res.held_amount} wages held.`,
+        `${res.jobs.length} काम पोस्ट। ₹${res.total_charged} जमा (मजदूरी ₹${res.held_amount} + ${res.fee_pct}% सेवा शुल्क ₹${res.fee_amount})। / Posted ${res.jobs.length} job(s). ₹${res.total_charged} held up front: wages ₹${res.held_amount} + ${res.fee_pct}% service fee ₹${res.fee_amount}. Crew guaranteed.`,
       );
       await loadJobs();
     } catch (err) {
@@ -193,8 +193,31 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
     }
   };
 
+  const handleNoShow = async (assignmentId: string, name: string) => {
+    setCheckinBusyId(assignmentId);
+    setError('');
+    try {
+      const res = await api.markNoShow(assignmentId);
+      setPostBanner(
+        `${name} नहीं आए। जगह खाली, ${res.standby} स्टैंडबाय मज़दूर उपलब्ध। / ${name} did not show. Spot reopened; ${res.standby} standby worker(s) can take it.`,
+      );
+      await loadJobs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'रिप्लेस नहीं हो सका / Replacement failed');
+    } finally {
+      setCheckinBusyId(null);
+    }
+  };
+
+  const registerUrl = api.wageRegisterUrl(contractor.id);
+
   const handleCompleteJob = async (job: Job) => {
-    const eligible = job.assignments.filter((a) => a.status !== 'declined');
+    // Only workers who checked in with their code are paid; the server refuses the rest.
+    const eligible = job.assignments.filter((a) => a.status === 'checked_in');
+    if (!eligible.length) {
+      setError('पहले OTP से चेक-इन करें / Check workers in with their code first');
+      return;
+    }
     const attendance = eligible.map((a) => ({
       assignment_id: a.id,
       hours: Number(hoursInputs[a.id] ?? 8),
@@ -396,14 +419,21 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
             <span className="hi-main">लाइव मज़दूर सूची</span>
             <span className="en-sub">Live Crew, OTP Check-In & Wage Release</span>
           </div>
-          <button
-            type="button"
-            className="btn-secondary btn-compact"
-            onClick={() => void loadJobs()}
-            disabled={loadingJobs}
-          >
-            रीफ्रेश · Refresh
-          </button>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {registerUrl && (
+              <a className="btn-secondary btn-compact" href={registerUrl} download>
+                वेतन रजिस्टर · Wage register
+              </a>
+            )}
+            <button
+              type="button"
+              className="btn-secondary btn-compact"
+              onClick={() => void loadJobs()}
+              disabled={loadingJobs}
+            >
+              रीफ्रेश · Refresh
+            </button>
+          </div>
         </div>
 
         {loadingJobs ? (
@@ -475,6 +505,17 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
                                 >
                                   {checkinBusyId === asg.id ? '...' : 'OTP चेक-इन · Check In'}
                                 </button>
+                                {asg.status === 'accepted' && (
+                                  <button
+                                    type="button"
+                                    className="btn-secondary btn-compact"
+                                    onClick={() => void handleNoShow(asg.id, asg.worker_name)}
+                                    disabled={checkinBusyId === asg.id}
+                                    title="Worker did not arrive: free the spot for a standby worker"
+                                  >
+                                    नहीं आया · No-show, replace
+                                  </button>
+                                )}
                               </div>
                             )}
 
@@ -540,7 +581,9 @@ function WageSlipsList({ data }: { data: CompleteResponse }) {
     <div className="slips-box" aria-label="Wage slips">
       <div className="alert alert-ok" style={{ marginBottom: 10 }}>
         <div>कुल जारी मजदूरी: ₹{data.released_total}</div>
-        <div className="en-sub">Released Total: ₹{data.released_total}</div>
+        <div className="en-sub">
+          Released to workers the same day: ₹{data.released_total} · Kal Kaam service fee: ₹{data.fee_earned}
+        </div>
       </div>
       <div className="slips-list">
         {data.slips.map((slip: WageSlip) => (
