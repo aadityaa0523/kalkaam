@@ -7,9 +7,10 @@ interface RecordProps {
   worker: WorkerSummary;
   onViewCertificate: () => void;
   live?: boolean; // poll the record, used by the side-by-side live demo
+  refreshKey?: number;
 }
 
-export function RecordScreen({ worker, onViewCertificate, live = false }: RecordProps) {
+export function RecordScreen({ worker, onViewCertificate, live = false, refreshKey = 0 }: RecordProps) {
   const [record, setRecord] = useState<WorkerRecord | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
@@ -40,6 +41,10 @@ export function RecordScreen({ worker, onViewCertificate, live = false }: Record
     const t = setInterval(() => void loadRecord(true), 2500);
     return () => clearInterval(t);
   }, [live, loadRecord]);
+
+  useEffect(() => {
+    if (refreshKey > 0) void loadRecord(true);
+  }, [refreshKey, loadRecord]);
 
   if (loading) {
     return (
@@ -146,7 +151,7 @@ export function RecordScreen({ worker, onViewCertificate, live = false }: Record
               <span className="en-sub">
                 {record.certificate_ready
                   ? '90 verified days reached in 12 months'
-                  : `${remaining} more verified days to 90-day BOCW eligibility`}
+                  : `${remaining} more verified day${remaining === 1 ? '' : 's'} to 90-day BOCW eligibility`}
               </span>
             </div>
 
@@ -192,7 +197,7 @@ export function RecordScreen({ worker, onViewCertificate, live = false }: Record
             {record.by_contractor.map((c) => (
               <div className="contractor-count-row" key={c.contractor_id}>
                 <span className="hi-main">{c.name}</span>
-                <span className="days-pill">{c.days} दिन · days</span>
+                <span className="days-pill">{c.days} दिन · {c.days === 1 ? 'day' : 'days'}</span>
               </div>
             ))}
           </div>

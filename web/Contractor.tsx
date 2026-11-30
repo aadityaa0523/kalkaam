@@ -19,7 +19,11 @@ import {
 interface ContractorProps {
   contractor: ContractorSummary;
   live?: boolean; // poll the crew list, used by the side-by-side live demo
+  refreshKey?: number;
+  onActivity?: () => void;
 }
+
+const SAMPLE_VOICE_NOTE = 'कल सेक्टर 62 में 2 मिस्त्री 800 रुपये और 1 हेल्पर 550 रुपये';
 
 const SKILLS: { value: Skill; hi: string; en: string }[] = [
   { value: 'mistri', hi: 'मिस्त्री', en: 'Mason' },
@@ -42,7 +46,7 @@ const STATUS_BADGE: Record<AssignmentStatus, { hi: string; en: string; cls: stri
   paid: { hi: 'मजदूरी मिली', en: 'Paid', cls: 'chip-ok' },
 };
 
-export function Contractor({ contractor, live = false }: ContractorProps) {
+export function Contractor({ contractor, live = false, refreshKey = 0, onActivity }: ContractorProps) {
   const speechSupported = isSpeechRecognitionSupported();
   const mock = isMockMode();
 
@@ -53,6 +57,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
   const [drafts, setDrafts] = useState<JobDraft[]>([]);
   const [unclear, setUnclear] = useState<string[]>([]);
   const [postBanner, setPostBanner] = useState<string>('');
+  const [speechNotice, setSpeechNotice] = useState<string>('');
 
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loadingJobs, setLoadingJobs] = useState<boolean>(true);
@@ -104,6 +109,10 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
   }, [live, loadJobs]);
 
   useEffect(() => {
+    if (refreshKey > 0) void loadJobs(true);
+  }, [refreshKey, loadJobs]);
+
+  useEffect(() => {
     return () => {
       speechRef.current?.abort();
     };
@@ -132,6 +141,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
       return;
     }
     setError('');
+    setSpeechNotice('');
     const controller = createSpeechSession({
       lang: 'hi',
       continuous: false,
@@ -144,12 +154,19 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
       },
       onError: (_code, msg) => {
         setListening(false);
-        setError(msg);
+        setSpeechNotice(msg);
       },
       onEnd: () => setListening(false),
     });
     speechRef.current = controller;
     controller.start();
+  };
+
+  const tryVoiceSample = () => {
+    setSpeechNotice('');
+    setError('');
+    setNoteText(SAMPLE_VOICE_NOTE);
+    void parseRequirementText(SAMPLE_VOICE_NOTE);
   };
 
   const updateDraft = (index: number, patch: Partial<JobDraft>) => {
@@ -175,6 +192,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
         `${res.jobs.length} काम पोस्ट। ₹${res.total_charged} जमा (मजदूरी ₹${res.held_amount} + ${res.fee_pct}% सेवा शुल्क ₹${res.fee_amount})। / Posted ${res.jobs.length} job(s). ₹${res.total_charged} held up front: wages ₹${res.held_amount} + ${res.fee_pct}% service fee ₹${res.fee_amount}. Crew guaranteed.`,
       );
       await loadJobs();
+      onActivity?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'काम पोस्ट नहीं हो सका / Failed to post jobs');
     } finally {
@@ -194,6 +212,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
       await api.checkinAssignment(assignmentId, otp);
       setOtpInputs((prev) => ({ ...prev, [assignmentId]: '' }));
       await loadJobs();
+      onActivity?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'OTP जांच विफल / Check-in failed');
     } finally {
@@ -210,6 +229,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
         `${name} नहीं आए। जगह खाली, ${res.standby} स्टैंडबाय मज़दूर उपलब्ध। / ${name} did not show. Spot reopened; ${res.standby} standby worker(s) can take it.`,
       );
       await loadJobs();
+      onActivity?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'रिप्लेस नहीं हो सका / Replacement failed');
     } finally {
@@ -250,6 +270,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
       const res = await api.completeJob(job.id, attendance);
       setSlipsByJob((prev) => ({ ...prev, [job.id]: res }));
       await loadJobs();
+      onActivity?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'मजदूरी जारी नहीं हो सकी / Wage release failed');
     } finally {
@@ -286,32 +307,49 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
           </button>
         )}
 
-        <div className="field-block" style={{ marginTop: 12 }}>
-          <label className="bilingual-stack" htmlFor="contractor-note">
-            <span className="hi-main">ज़रूरत लिखें या सुधारें</span>
-            <span className="en-sub">Voice note transcript / text fallback</span>
-          </label>
-          <textarea
-            id="contractor-note"
-            className="fallback-textarea"
-            rows={3}
-            value={noteText}
-            onChange={(e) => setNoteText(e.target.value)}
-            placeholder="जैसे: कल सेक्टर 62 में 2 मिस्त्री 800 रुपये रोज़ और 1 हेल्पर 600 रुपये"
-          />
           <button
             type="button"
-            className="btn-secondary btn-block"
-            onClick={() => void parseRequirementText(noteText)}
-            disabled={parsing || !noteText.trim()}
+            className="chip-btn sample-note-btn"
+            onClick={tryVoiceSample}
+            disabled={parsing || listening}
+            style={{ marginTop: 10 }}
           >
-            <span className="bilingual-center">
-              <span className="hi-main">{parsing ? 'समझ रहे हैं...' : 'काम कार्ड बनाएं'}</span>
-              <span className="en-sub">{parsing ? 'Parsing...' : 'Parse into Job Cards'}</span>
-            </span>
+            नमूना आवाज़ नोट भरें · Try voice sample
           </button>
-        </div>
+
+          <div className="field-block" style={{ marginTop: 12 }}>
+            <label className="bilingual-stack" htmlFor="contractor-note">
+              <span className="hi-main">ज़रूरत लिखें या सुधारें</span>
+              <span className="en-sub">Voice note transcript / text fallback</span>
+            </label>
+            <textarea
+              id="contractor-note"
+              className="fallback-textarea"
+              rows={3}
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              placeholder="जैसे: कल सेक्टर 62 में 2 मिस्त्री 800 रुपये रोज़ और 1 हेल्पर 600 रुपये"
+            />
+            <button
+              type="button"
+              className="btn-secondary btn-block"
+              onClick={() => void parseRequirementText(noteText)}
+              disabled={parsing || !noteText.trim()}
+            >
+              <span className="bilingual-center">
+                <span className="hi-main">{parsing ? 'समझ रहे हैं...' : 'काम कार्ड बनाएं'}</span>
+                <span className="en-sub">{parsing ? 'Parsing...' : 'Parse into Job Cards'}</span>
+              </span>
+            </button>
+          </div>
       </section>
+
+      {speechNotice && (
+        <div className="alert alert-warn" role="status">
+          <div>{speechNotice}</div>
+          <div className="en-sub">ऊपर &quot;Try voice sample&quot; दबाएं या बॉक्स में लिखकर कार्ड बनाएं।</div>
+        </div>
+      )}
 
       {error && (
         <div className="alert alert-err" role="alert">
@@ -333,7 +371,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
               <span className="hi-main">इन कामों की पुष्टि करें</span>
               <span className="en-sub">Confirm Parsed Job Cards</span>
             </div>
-            <span className="held-pill">कुल होल्ड: ₹{totalDraftCost}</span>
+            <span className="held-pill">मजदूरी ₹{totalDraftCost} + 12% शुल्क</span>
           </div>
 
           {unclear.length > 0 && (

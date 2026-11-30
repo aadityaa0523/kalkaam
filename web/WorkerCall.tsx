@@ -11,7 +11,51 @@ import {
 
 interface WorkerCallProps {
   worker: WorkerSummary;
+  onTurnComplete?: () => void;
 }
+
+const QUICK_REPLIES: Record<CallState, Record<Lang, string[]>> = {
+  greet: {
+    hi: ['मैं मिस्त्री हूँ, सेक्टर 62, 750 रुपये', 'हाँ, काम चाहिए'],
+    bn: ['আমি মিস্ত্রি, সেক্টর ৬২, ৭৫০ টাকা', 'হ্যাঁ, কাজ চাই'],
+    en: ['I am a mason, Sector 62, 750 rupees', 'Yes, I want work'],
+  },
+  ask_profile: {
+    hi: ['मैं मिस्त्री हूँ, सेक्टर 62, 750 रुपये', 'हेल्पर, सेक्टर 63, 550 रुपये'],
+    bn: ['আমি মিস্ত্রি, সেক্টর ৬২, ৭৫০ টাকা', 'হেল্পার, সেক্টর ৬৩, ৫৫০ টাকা'],
+    en: ['Mason, Sector 62, 750 rupees', 'Helper, Sector 63, 550 rupees'],
+  },
+  confirm_profile: {
+    hi: ['हाँ, सही है', 'नहीं, बदलें'],
+    bn: ['হ্যাঁ, ঠিক আছে', 'না, বদলান'],
+    en: ['Yes, that is right', 'No, change it'],
+  },
+  offer: {
+    hi: ['हाँ', 'नहीं'],
+    bn: ['হ্যাঁ', 'না'],
+    en: ['Yes', 'No'],
+  },
+  confirmed: {
+    hi: ['8 घंटे काम किया', 'काम हो गया'],
+    bn: ['৮ ঘণ্টা কাজ করেছি', 'কাজ শেষ'],
+    en: ['Worked 8 hours', 'Work done'],
+  },
+  checkin: {
+    hi: ['8 घंटे', '10 घंटे'],
+    bn: ['৮ ঘণ্টা', '১০ ঘণ্টা'],
+    en: ['8 hours', '10 hours'],
+  },
+  paid_check: {
+    hi: ['हाँ, मिल गई', 'नहीं मिली'],
+    bn: ['হ্যাঁ, পেয়েছি', 'পাইনি'],
+    en: ['Yes, paid', 'Not paid'],
+  },
+  end: {
+    hi: [],
+    bn: [],
+    en: [],
+  },
+};
 
 const STATE_LABELS: Record<CallState, { hi: string; en: string }> = {
   greet: { hi: 'नमस्ते / शुरुआत', en: 'Greeting' },
@@ -30,7 +74,7 @@ const LANG_OPTIONS: { code: Lang; label: string }[] = [
   { code: 'en', label: 'English' },
 ];
 
-export function WorkerCall({ worker }: WorkerCallProps) {
+export function WorkerCall({ worker, onTurnComplete }: WorkerCallProps) {
   const speechSupported = isSpeechRecognitionSupported();
   const [lang, setLang] = useState<Lang>(worker.lang);
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
@@ -49,6 +93,7 @@ export function WorkerCall({ worker }: WorkerCallProps) {
   const [lastSpokenByUser, setLastSpokenByUser] = useState<string>('');
   const [fallbackText, setFallbackText] = useState<string>('');
   const [showTextFallback, setShowTextFallback] = useState<boolean>(!speechSupported);
+  const [speechNotice, setSpeechNotice] = useState<string>('');
   const [error, setError] = useState<string>('');
 
   const speechRef = useRef<SpeechController | null>(null);
@@ -90,6 +135,7 @@ export function WorkerCall({ worker }: WorkerCallProps) {
     setTranscript('');
     setLastSpokenByUser('');
     setFallbackText('');
+    setSpeechNotice('');
     setError('');
   }, [worker.id, worker.lang, cleanupAudio]);
 
@@ -124,14 +170,16 @@ export function WorkerCall({ worker }: WorkerCallProps) {
         if (res.offer) setOffer(res.offer);
         if (res.otp) setOtp(res.otp);
         setInCall(true);
+        setSpeechNotice('');
         playReply(res.say, res.lang);
+        onTurnComplete?.();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'कॉल में त्रुटि आई / Call request failed');
       } finally {
         setBusy(false);
       }
     },
-    [worker.phone, playReply],
+    [worker.phone, playReply, onTurnComplete],
   );
 
   const startNewCall = () => {
@@ -163,6 +211,7 @@ export function WorkerCall({ worker }: WorkerCallProps) {
     stopSpeaking();
     setSpeaking(false);
     setError('');
+    setSpeechNotice('');
     setTranscript('');
 
     const controller = createSpeechSession({
@@ -176,12 +225,10 @@ export function WorkerCall({ worker }: WorkerCallProps) {
         setLastSpokenByUser(finalText);
         void sendTurn(finalText);
       },
-      onError: (code, msg) => {
+      onError: (_code, msg) => {
         setListening(false);
-        setError(msg);
-        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'unsupported') {
-          setShowTextFallback(true);
-        }
+        setSpeechNotice(msg);
+        setShowTextFallback(true);
       },
       onEnd: () => {
         setListening(false);
@@ -202,7 +249,18 @@ export function WorkerCall({ worker }: WorkerCallProps) {
     void sendTurn(clean);
   };
 
+  const sendQuickReply = (phrase: string) => {
+    if (busy) return;
+    stopSpeaking();
+    setSpeaking(false);
+    setSpeechNotice('');
+    setLastSpokenByUser(phrase);
+    setTranscript(phrase);
+    void sendTurn(phrase);
+  };
+
   const stateInfo = STATE_LABELS[callState];
+  const quickReplies = QUICK_REPLIES[callState]?.[lang] ?? [];
 
   return (
     <div className="call-screen">
@@ -364,6 +422,13 @@ export function WorkerCall({ worker }: WorkerCallProps) {
             </div>
           )}
 
+          {speechNotice && (
+            <div className="alert alert-warn" role="status">
+              <div>{speechNotice}</div>
+              <div className="en-sub">नीचे 1-टैप बोलें या लिखकर भेजें · Use quick voice replies or type below.</div>
+            </div>
+          )}
+
           {error && (
             <div className="alert alert-err" role="alert">
               {error}
@@ -396,22 +461,41 @@ export function WorkerCall({ worker }: WorkerCallProps) {
                       </span>
                     </span>
                   </button>
-
-                  {!showTextFallback && (
-                    <button
-                      type="button"
-                      className="text-toggle-link"
-                      onClick={() => setShowTextFallback(true)}
-                    >
-                      माइक काम न करे तो टाइप करें · Type instead
-                    </button>
-                  )}
                 </>
               ) : (
                 <div className="alert alert-warn">
                   <div>इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। नीचे बड़ा बॉक्स उपयोग करें।</div>
-                  <div className="en-sub">Speech recognition not supported here. Use the text box below.</div>
+                  <div className="en-sub">Speech recognition not supported here. Use quick replies or text box below.</div>
                 </div>
+              )}
+
+              {quickReplies.length > 0 && (
+                <div className="quick-replies" role="group" aria-label="Quick voice replies">
+                  <span className="quick-replies-label">बोलने का नमूना · Quick say:</span>
+                  <div className="quick-replies-row">
+                    {quickReplies.map((phrase) => (
+                      <button
+                        key={phrase}
+                        type="button"
+                        className="chip-btn quick-reply-btn"
+                        onClick={() => sendQuickReply(phrase)}
+                        disabled={busy || listening}
+                      >
+                        “{phrase}”
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {speechSupported && !showTextFallback && (
+                <button
+                  type="button"
+                  className="text-toggle-link"
+                  onClick={() => setShowTextFallback(true)}
+                >
+                  माइक काम न करे तो टाइप करें · Type instead
+                </button>
               )}
 
               {showTextFallback && (

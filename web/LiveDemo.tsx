@@ -11,7 +11,7 @@ interface Props {
 }
 
 const STEPS = [
-  { hi: 'रमेश कॉल करता है', en: 'Ramesh calls: press "Start call", say "हाँ" twice' },
+  { hi: 'रमेश कॉल करता है', en: 'Ramesh calls: press "Start call", say or tap "हाँ" twice' },
   { hi: 'साइट पर कोड', en: 'Contractor types the 4-digit code from the phone' },
   { hi: 'मज़दूरी जारी', en: 'Release wages: ₹750 the same evening' },
   { hi: '90वां दिन', en: 'Watch the ring hit 90 and the certificate unlock' },
@@ -20,8 +20,10 @@ const STEPS = [
 // Both sides of the marketplace at once: the worker's phone, the contractor's desk, the worker's record.
 export function LiveDemo({ worker, contractor, onViewCertificate }: Props) {
   const [round, setRound] = useState(0); // bump to remount panels after a reset
+  const [syncTick, setSyncTick] = useState(0);
   const [resetting, setResetting] = useState(false);
   const [msg, setMsg] = useState('');
+  const triggerSync = () => setSyncTick((t) => t + 1);
 
   const reset = async () => {
     setResetting(true);
@@ -64,18 +66,18 @@ export function LiveDemo({ worker, contractor, onViewCertificate }: Props) {
           <h2 className="ld-label">मज़दूर का फ़ोन · Worker's phone <small>{worker.name}</small></h2>
           <div className="ld-phone">
             <div className="ld-notch" />
-            <WorkerCall worker={worker} />
+            <WorkerCall worker={worker} onTurnComplete={triggerSync} />
           </div>
         </section>
 
         <section className="ld-col" aria-label="Contractor desk">
           <h2 className="ld-label">ठेकेदार · Contractor <small>{contractor.name}</small></h2>
-          <Contractor contractor={contractor} live />
+          <Contractor contractor={contractor} live refreshKey={syncTick} onActivity={triggerSync} />
         </section>
 
         <section className="ld-col" aria-label="Worker record">
           <h2 className="ld-label">पक्का रिकॉर्ड · Verified record <small>{worker.name}</small></h2>
-          <RecordScreen worker={worker} onViewCertificate={onViewCertificate} live />
+          <RecordScreen worker={worker} onViewCertificate={onViewCertificate} live refreshKey={syncTick} />
         </section>
       </div>
     </div>
