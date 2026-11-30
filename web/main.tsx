@@ -2,6 +2,7 @@ import './styles.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
+import { Certificate } from './Certificate.tsx';
 import { Contractor } from './Contractor.tsx';
 import { RecordScreen } from './Record.tsx';
 import { WorkerCall } from './WorkerCall.tsx';
@@ -158,18 +159,7 @@ function App() {
         )}
 
         {tab === 'certificate' && (
-          <section className="card">
-            <h1 className="bilingual-stack" style={{ margin: 0, fontSize: 22 }}>
-              <span className="hi-main">90-दिन प्रमाणपत्र (ड्राफ्ट)</span>
-              <span className="en-sub">Draft Certificate — {currentWorker.name}</span>
-            </h1>
-            <button type="button" className="btn-secondary" onClick={() => setTab('record')}>
-              <span className="bilingual-center">
-                <span className="hi-main">रिकॉर्ड पर वापस जाएं</span>
-                <span className="en-sub">Back to Record</span>
-              </span>
-            </button>
-          </section>
+          <Certificate worker={currentWorker} onBack={() => setTab('record')} />
         )}
       </main>
 
