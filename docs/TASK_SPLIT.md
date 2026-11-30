@@ -107,7 +107,7 @@ Everything goes through the endpoints and types in `shared/types.ts`. Summary:
 - [ ] Server steps 1–6 (Claude)
 - [ ] Web steps 1–6 (Antigravity)
   - [x] 1. App shell + demo picker (`web/main.tsx`, `web/api.ts`, `web/styles.css`, `web/index.html`)
-  - [ ] 2. `web/speech.ts`
+  - [x] 2. `web/speech.ts`
   - [ ] 3. `web/WorkerCall.tsx`
   - [ ] 4. `web/Contractor.tsx`
   - [ ] 5. `web/Record.tsx`
