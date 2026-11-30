@@ -4,6 +4,7 @@ import type {
   CallTurnResponse,
   CertificateData,
   CompleteResponse,
+  DemoStats,
   Job,
   JobDraft,
   JobOffer,
@@ -891,6 +892,24 @@ export const api = {
       };
     }
     return requestJson<HealthResponse>('/api/health');
+  },
+
+  async resetDemo(): Promise<void> {
+    if (isMockMode()) return; // mock data resets on page reload
+    await requestJson<{ ok: boolean }>('/api/demo/reset', { method: 'POST', body: '{}' });
+  },
+
+  async getStats(): Promise<DemoStats> {
+    if (isMockMode()) {
+      return {
+        workers: mockWorkers.length, contractors: mockContractors.length, chowks: MOCK_CHOWKS.length,
+        open_jobs: mockJobs.filter((j) => j.status === 'open').length,
+        matches: mockJobs.reduce((s, j) => s + j.assignments.length, 0),
+        verified_days: mockWorkers.reduce((s, w) => s + w.days.length, 0),
+        wages_recorded: mockWorkers.reduce((s, w) => s + w.days.reduce((t, d) => t + d.wage, 0), 0),
+      };
+    }
+    return requestJson<DemoStats>('/api/stats');
   },
 
   async listWorkers(): Promise<WorkerSummary[]> {

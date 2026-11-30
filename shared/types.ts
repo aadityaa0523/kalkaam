@@ -143,6 +143,17 @@ export interface CertificateData {
   note: string; // e.g. "Draft. Check your state board's rules."
 }
 
+// ---------- Live counters for the landing page (GET /api/stats) ----------
+export interface DemoStats {
+  workers: number;
+  contractors: number;
+  chowks: number;
+  open_jobs: number;
+  matches: number; // assignments accepted or later
+  verified_days: number;
+  wages_recorded: number; // ₹, sum of verified workday wages
+}
+
 // ---------- Lists for demo pickers ----------
 // GET /api/workers -> { id, name, phone, lang }[]
 // GET /api/contractors -> { id, name, paid_on_time_rate }[]

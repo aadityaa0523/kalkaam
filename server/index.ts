@@ -8,7 +8,7 @@ import { HttpError, openDb } from './db.ts';
 import { checkin, complete, listJobs, postJobs } from './jobs.ts';
 import { areas } from './match.ts';
 import { parseJobs } from './parse.ts';
-import { ensureDemoJobs, seed } from './seed.ts';
+import { ensureDemoJobs, resetDemo, seed } from './seed.ts';
 import { phoneRouter } from './telephony.ts';
 import { certificate, record } from './workdays.ts';
 
@@ -43,6 +43,26 @@ app.get('/api/health', (_req, res) => {
     counts: { chowks: n('chowk'), workers: n('worker'), contractors: n('contractor'), jobs: n('job'), workdays: n('workday') },
     keys: { speech: keys.speech ? 'set' : 'key not set', phone: keys.phone ? 'set' : 'key not set' },
   });
+});
+
+app.get('/api/stats', (_req, res) => {
+  const one = (sql: string, ...p: string[]) => (db.prepare(sql).get(...p) as { n: number | null }).n ?? 0;
+  res.json({
+    workers: one('SELECT COUNT(*) AS n FROM worker'),
+    contractors: one('SELECT COUNT(*) AS n FROM contractor'),
+    chowks: one('SELECT COUNT(*) AS n FROM chowk'),
+    open_jobs: one("SELECT COUNT(*) AS n FROM job WHERE status = 'open' AND date >= ?", today()),
+    matches: one("SELECT COUNT(*) AS n FROM assignment WHERE status NOT IN ('offered','declined')"),
+    verified_days: one('SELECT COUNT(*) AS n FROM workday'),
+    wages_recorded: one('SELECT SUM(wage) AS n FROM workday'),
+  });
+});
+
+// Sample data only. Set DISABLE_DEMO_RESET=1 on a public deployment you don't want reset.
+app.post('/api/demo/reset', (_req, res) => {
+  if (process.env.DISABLE_DEMO_RESET === '1') throw new HttpError(403, 'Demo reset is disabled');
+  resetDemo(db, today());
+  res.json({ ok: true });
 });
 
 app.get('/api/workers', (_req, res) => {

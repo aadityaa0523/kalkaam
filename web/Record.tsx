@@ -6,17 +6,20 @@ import { speakText } from './speech.ts';
 interface RecordProps {
   worker: WorkerSummary;
   onViewCertificate: () => void;
+  live?: boolean; // poll the record, used by the side-by-side live demo
 }
 
-export function RecordScreen({ worker, onViewCertificate }: RecordProps) {
+export function RecordScreen({ worker, onViewCertificate, live = false }: RecordProps) {
   const [record, setRecord] = useState<WorkerRecord | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
   const [showAllDays, setShowAllDays] = useState<boolean>(false);
 
-  const loadRecord = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const loadRecord = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const data = await api.getWorkerRecord(worker.id);
       setRecord(data);
@@ -31,6 +34,12 @@ export function RecordScreen({ worker, onViewCertificate }: RecordProps) {
     setShowAllDays(false);
     void loadRecord();
   }, [loadRecord]);
+
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => void loadRecord(true), 2500);
+    return () => clearInterval(t);
+  }, [live, loadRecord]);
 
   if (loading) {
     return (

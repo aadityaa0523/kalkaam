@@ -16,6 +16,7 @@ import {
 
 interface ContractorProps {
   contractor: ContractorSummary;
+  live?: boolean; // poll the crew list, used by the side-by-side live demo
 }
 
 const SKILLS: { value: Skill; hi: string; en: string }[] = [
@@ -37,7 +38,7 @@ const STATUS_BADGE: Record<AssignmentStatus, { hi: string; en: string; cls: stri
   paid: { hi: 'मजदूरी मिली', en: 'Paid', cls: 'chip-ok' },
 };
 
-export function Contractor({ contractor }: ContractorProps) {
+export function Contractor({ contractor, live = false }: ContractorProps) {
   const speechSupported = isSpeechRecognitionSupported();
   const mock = isMockMode();
 
@@ -60,8 +61,8 @@ export function Contractor({ contractor }: ContractorProps) {
 
   const speechRef = useRef<SpeechController | null>(null);
 
-  const loadJobs = useCallback(async () => {
-    setLoadingJobs(true);
+  const loadJobs = useCallback(async (silent = false) => {
+    if (!silent) setLoadingJobs(true);
     try {
       const list = await api.listContractorJobs(contractor.id);
       setJobs(list);
@@ -87,6 +88,12 @@ export function Contractor({ contractor }: ContractorProps) {
     setSlipsByJob({});
     void loadJobs();
   }, [contractor.id, loadJobs]);
+
+  useEffect(() => {
+    if (!live) return;
+    const t = setInterval(() => void loadJobs(true), 2500);
+    return () => clearInterval(t);
+  }, [live, loadJobs]);
 
   useEffect(() => {
     return () => {

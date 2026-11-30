@@ -1,9 +1,12 @@
 import './styles.css';
+import './landing.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
 import { Certificate } from './Certificate.tsx';
 import { Contractor } from './Contractor.tsx';
+import { Landing } from './Landing.tsx';
+import { LiveDemo } from './LiveDemo.tsx';
 import { RecordScreen } from './Record.tsx';
 import { WorkerCall } from './WorkerCall.tsx';
 
@@ -28,8 +31,22 @@ function langLabel(lang: string): string {
   return 'हिन्दी / HI';
 }
 
+type Route = 'landing' | 'demo' | 'app' | 'cert';
+const routeOf = (h: string): Route => (h === '#demo' ? 'demo' : h === '#app' ? 'app' : h === '#cert' ? 'cert' : 'landing');
+
 function App() {
+  const [route, setRoute] = useState<Route>(routeOf(window.location.hash));
   const [tab, setTab] = useState<Tab>('call');
+  const [showDemoControls, setShowDemoControls] = useState(false);
+
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(routeOf(window.location.hash));
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const [workers, setWorkers] = useState<WorkerSummary[]>(FALLBACK_WORKERS);
   const [contractors, setContractors] = useState<ContractorSummary[]>(FALLBACK_CONTRACTORS);
   const [selectedWorkerId, setSelectedWorkerId] = useState<string>('w-ramesh');
@@ -84,14 +101,32 @@ function App() {
 
   const isContractorView = tab === 'contractor';
 
+  if (route === 'landing') return <Landing />;
+  if (route === 'demo')
+    return (
+      <LiveDemo
+        worker={currentWorker}
+        contractor={currentContractor}
+        onViewCertificate={() => (window.location.hash = '#cert')}
+      />
+    );
+  if (route === 'cert')
+    return (
+      <div className="app-shell">
+        <main className="app-main">
+          <Certificate worker={currentWorker} onBack={() => (window.location.hash = '#demo')} />
+        </main>
+      </div>
+    );
+
   return (
     <div className="app-shell">
       <header className="app-header no-print">
         <div className="header-top">
-          <div className="brand">
+          <a className="brand" href="#">
             <span className="brand-hi">कल काम</span>
             <span className="brand-en">Kal Kaam · Voice Work Exchange</span>
-          </div>
+          </a>
           <div className="header-badges">
             {serverStatus === 'mock' && <span className="pill pill-mock">मॉक डेमो · Mock</span>}
             {serverStatus === 'live' && <span className="pill pill-live">लाइव · Live</span>}
@@ -101,6 +136,15 @@ function App() {
           </div>
         </div>
 
+        <button
+          type="button"
+          className="demo-toggle"
+          aria-expanded={showDemoControls}
+          onClick={() => setShowDemoControls((v) => !v)}
+        >
+          डेमो कंट्रोल · Demo controls {showDemoControls ? '▴' : '▾'}
+        </button>
+        {showDemoControls && (
         <div className="demo-picker-bar" aria-label="Demo profile picker">
           {!isContractorView ? (
             <label className="picker-label">
@@ -140,6 +184,7 @@ function App() {
             </label>
           )}
         </div>
+        )}
       </header>
 
       <main className="app-main">

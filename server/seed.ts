@@ -44,6 +44,15 @@ export function seed(db: DatabaseSync): void {
   });
 }
 
+// Puts the sample data back to its starting state (Ramesh at 89 days, fresh jobs) for repeat demos.
+export function resetDemo(db: DatabaseSync, today: string): void {
+  tx(db, () => {
+    for (const t of ['assignment', 'workday', 'job', 'worker', 'contractor', 'chowk']) db.exec(`DELETE FROM ${t}`);
+  });
+  seed(db);
+  ensureDemoJobs(db, today);
+}
+
 // Keeps the demo working on any day: if no open jobs from today onwards, post tomorrow's sample jobs.
 export function ensureDemoJobs(db: DatabaseSync, today: string): void {
   const open = db.prepare("SELECT COUNT(*) AS n FROM job WHERE status = 'open' AND date >= ?").get(today) as { n: number };
