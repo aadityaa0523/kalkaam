@@ -98,7 +98,7 @@ export function complete(db: DatabaseSync, jobId: string, attendance: { assignme
       if (!a) throw new HttpError(404, `Assignment ${assignment_id} is not on this job`);
       if (a.status !== 'checked_in') throw new HttpError(409, `${a.name} has not checked in with the OTP`);
       const wage = hours >= 8 ? job.rate : Math.round((job.rate * hours) / 8);
-      const slip_no = `SLIP-${jobId.slice(0, 8)}-${slips.length + 1}`;
+      const slip_no = `SLIP-${randomUUID().slice(0, 8).toUpperCase()}`; // unique across jobs and days
       db.prepare('INSERT INTO workday VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .run(randomUUID(), a.worker_id, job.contractor_id, job.date, hours, 'otp+contractor', wage, slip_no);
       db.prepare("UPDATE assignment SET status = 'paid' WHERE id = ?").run(assignment_id);

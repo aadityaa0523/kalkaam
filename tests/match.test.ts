@@ -55,4 +55,5 @@ test('wages are released only after OTP check-in, and a short day is paid pro ra
   const r = complete(db, helperJob.id, [{ assignment_id: a.assignment_id, hours: 4 }]);
   assert.equal(r.released_total, 275);
   assert.equal(r.slips[0].worker_name, 'Sunita Devi');
+  assert.match(r.slips[0].slip_no, /^SLIP-[0-9A-F]{8}$/);
 });
