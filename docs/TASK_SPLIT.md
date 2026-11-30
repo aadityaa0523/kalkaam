@@ -110,7 +110,7 @@ Everything goes through the endpoints and types in `shared/types.ts`. Summary:
   - [x] 2. `web/speech.ts`
   - [x] 3. `web/WorkerCall.tsx`
   - [x] 4. `web/Contractor.tsx`
-  - [ ] 5. `web/Record.tsx`
+  - [x] 5. `web/Record.tsx`
   - [ ] 6. `web/Certificate.tsx`
 
 ## Requests

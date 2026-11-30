@@ -878,3 +878,164 @@ textarea:focus-visible {
   font-weight: 900;
   color: var(--call-green-dark);
 }
+
+/* ---------- Record Screen ---------- */
+
+.record-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.record-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.record-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ring-layout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.progress-ring-wrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  flex-shrink: 0;
+}
+
+.ring-track {
+  stroke: #e2e8f0;
+}
+
+.ring-fill {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s ease;
+}
+
+.ring-fill.ready {
+  stroke: var(--call-green);
+}
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.ring-num {
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.ring-denom {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.ring-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 14px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.progress-bar-fill.ready {
+  background: var(--call-green);
+}
+
+.contractor-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contractor-count-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+
+.days-pill {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.days-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-row {
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.day-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.day-wage {
+  font-weight: 900;
+  color: var(--call-green-dark);
+  font-size: 20px;
+}
+
+.day-verified {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ok-ink);
+}
