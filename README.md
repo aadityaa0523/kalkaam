@@ -2,6 +2,8 @@
 
 **Guaranteed construction crews, paid the same day, booked by voice.**
 
+**Live:** https://kalkaam.onrender.com · side-by-side demo: https://kalkaam.onrender.com/#demo (free plan: the first visit after idle takes about a minute)
+
 A contractor books a crew with one voice note and pays wages + a 12% service fee up front. Kal Kaam guarantees the crew shows up (anyone who doesn't check in is replaced from the standby pool), pays every worker the same evening, and produces the wage slips and wage register the labour codes ask for.
 
 **For workers, it's a voice-only work exchange.** A worker calls, says what work they do and where, and gets tomorrow's job, a guaranteed wage and a verified record of every day worked. That record builds towards the 90-day work certificate that construction-worker welfare boards require.
