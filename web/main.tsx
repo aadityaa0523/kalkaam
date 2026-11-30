@@ -2,6 +2,7 @@ import './styles.css';
 import './landing.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AdminPanel } from './AdminPanel.tsx';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
 import { Certificate } from './Certificate.tsx';
 import { Contractor } from './Contractor.tsx';
@@ -11,7 +12,7 @@ import { LiveDemo } from './LiveDemo.tsx';
 import { RecordScreen } from './Record.tsx';
 import { WorkerCall } from './WorkerCall.tsx';
 
-type Tab = 'call' | 'contractor' | 'crew' | 'record' | 'certificate';
+type Tab = 'call' | 'contractor' | 'crew' | 'record' | 'certificate' | 'admin';
 
 const FALLBACK_WORKERS: WorkerSummary[] = [
   { id: 'w-ramesh', name: 'Ramesh Kumar', phone: '+910000000001', lang: 'hi' },
@@ -33,16 +34,33 @@ function langLabel(lang: string): string {
 }
 
 type Route = 'landing' | 'demo' | 'app' | 'cert';
-const routeOf = (h: string): Route => (h === '#demo' ? 'demo' : h === '#app' ? 'app' : h === '#cert' ? 'cert' : 'landing');
+const routeOf = (h: string): Route => {
+  if (h === '#demo') return 'demo';
+  if (h === '#cert') return 'cert';
+  if (h === '#app' || h.startsWith('#app/')) return 'app';
+  return 'landing';
+};
+
+const tabFromHash = (h: string): Tab | null => {
+  if (h === '#app/contractor') return 'contractor';
+  if (h === '#app/crew') return 'crew';
+  if (h === '#app/record') return 'record';
+  if (h === '#app/admin') return 'admin';
+  if (h === '#app') return 'call';
+  return null;
+};
 
 function App() {
   const [route, setRoute] = useState<Route>(routeOf(window.location.hash));
-  const [tab, setTab] = useState<Tab>('call');
+  const [tab, setTab] = useState<Tab>(() => tabFromHash(window.location.hash) ?? 'call');
   const [showDemoControls, setShowDemoControls] = useState(false);
 
   useEffect(() => {
     const onHash = () => {
-      setRoute(routeOf(window.location.hash));
+      const h = window.location.hash;
+      setRoute(routeOf(h));
+      const nextTab = tabFromHash(h);
+      if (nextTab) setTab(nextTab);
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', onHash);
@@ -129,6 +147,13 @@ function App() {
             <span className="brand-en">Kal Kaam · Voice Work Exchange</span>
           </a>
           <div className="header-badges">
+            <button
+              type="button"
+              className="admin-pill-btn"
+              onClick={() => setTab(tab === 'admin' ? 'call' : 'admin')}
+            >
+              {tab === 'admin' ? '← ऐप · Back' : 'एडमिन · Admin'}
+            </button>
             {serverStatus === 'mock' && <span className="pill pill-mock">मॉक डेमो · Mock</span>}
             {serverStatus === 'live' && <span className="pill pill-live">लाइव · Live</span>}
             {serverStatus === 'offline' && (
@@ -201,6 +226,8 @@ function App() {
         {tab === 'contractor' && <Contractor contractor={currentContractor} />}
 
         {tab === 'crew' && <CrewLead />}
+
+        {tab === 'admin' && <AdminPanel />}
 
         {tab === 'record' && (
           <RecordScreen worker={currentWorker} onViewCertificate={() => setTab('certificate')} />

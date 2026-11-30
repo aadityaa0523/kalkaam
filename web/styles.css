@@ -1,11 +1,11 @@
 :root {
-  --bg: #f8f5ef;
+  --bg: #f5f1e8;
   --surface: #ffffff;
-  --surface-alt: #f1ece3;
-  --ink: #111827;
+  --surface-alt: #ece6d8;
+  --ink: #0a0a0a;
   --ink-muted: #374151;
-  --border: #cbd5e1;
-  --border-strong: #1e293b;
+  --border: #0a0a0a;
+  --border-strong: #0a0a0a;
   --primary: #c2410c; /* high-contrast deep saffron/terracotta */
   --primary-dark: #9a3412;
   --primary-ink: #ffffff;
@@ -215,10 +215,10 @@ textarea:focus-visible {
 
 .card {
   background: var(--surface);
-  border: 2px solid var(--border-strong);
+  border: 2px solid #0a0a0a;
   border-radius: var(--radius);
   padding: 16px;
-  box-shadow: 0 2px 0 rgba(17, 24, 39, 0.08);
+  box-shadow: 4px 4px 0 #0a0a0a;
 }
 
 .card-muted {

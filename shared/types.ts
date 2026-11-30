@@ -212,6 +212,49 @@ export interface DemoStats {
   wages_recorded: number; // ₹, sum of verified workday wages
 }
 
+// ---------- Inquiries & Admin Operations Overview ----------
+export type InquiryRole = 'company' | 'service_provider' | 'worker' | 'partnership' | 'other';
+
+export interface InquiryInput {
+  name: string;
+  phone: string;
+  email?: string;
+  company?: string;
+  role: InquiryRole;
+  trade?: string;
+  headcount?: number;
+  city?: string;
+  message?: string;
+}
+
+export interface InquiryRecord extends InquiryInput {
+  id: string;
+  status: 'new' | 'contacted';
+  created_at: string;
+}
+
+export interface AdminWorkerRow {
+  id: string;
+  name: string;
+  phone: string;
+  lang: Lang;
+  skills: Skill[];
+  chowk_name: string;
+  min_rate: number;
+  showup_rate: number;
+  id_checked: boolean;
+  verified_days: number;
+}
+
+export interface AdminOverview {
+  stats: DemoStats;
+  escrow_held: number;
+  fees_earned: number;
+  inquiries: InquiryRecord[];
+  workers: AdminWorkerRow[];
+  contractors: { id: string; name: string; phone: string; paid_on_time_rate: number; open_jobs: number }[];
+}
+
 // ---------- Lists for demo pickers ----------
 // GET /api/workers -> { id, name, phone, lang }[]
 // GET /api/contractors -> { id, name, paid_on_time_rate }[]

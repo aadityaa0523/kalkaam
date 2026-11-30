@@ -42,6 +42,14 @@ CREATE TABLE IF NOT EXISTS workday (
   hours REAL NOT NULL, verified_by TEXT NOT NULL, wage INTEGER NOT NULL, slip_no TEXT,
   UNIQUE (worker_id, date)
 );
+CREATE TABLE IF NOT EXISTS inquiry (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '',
+  role TEXT NOT NULL CHECK (role IN ('company','service_provider','worker','partnership','other')),
+  trade TEXT NOT NULL DEFAULT '', headcount INTEGER, city TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new',
+  created_at TEXT NOT NULL
+);
 `;
 
 export function openDb(path = ':memory:'): DatabaseSync {

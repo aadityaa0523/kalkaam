@@ -1,10 +1,13 @@
 import type {
+  AdminOverview,
   Assignment,
   CallTurnRequest,
   CallTurnResponse,
   CertificateData,
   CompleteResponse,
   DemoStats,
+  InquiryInput,
+  InquiryRecord,
   Job,
   JobDraft,
   JobOffer,
@@ -1067,5 +1070,57 @@ export const api = {
       return mockWorkerCertificate(workerId);
     }
     return requestJson<CertificateData>(`/api/workers/${encodeURIComponent(workerId)}/certificate`);
+  },
+
+  async createInquiry(body: InquiryInput): Promise<InquiryRecord> {
+    if (isMockMode()) {
+      return {
+        ...body,
+        id: `INQ-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+        status: 'new',
+        created_at: new Date().toISOString(),
+      };
+    }
+    return requestJson<InquiryRecord>('/api/inquiries', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  async getAdminOverview(): Promise<AdminOverview> {
+    if (isMockMode()) {
+      return {
+        stats: {
+          workers: mockWorkers.length,
+          contractors: mockContractors.length,
+          chowks: MOCK_CHOWKS.length,
+          open_jobs: mockJobs.filter((j) => j.status === 'open').length,
+          matches: 2,
+          verified_days: mockWorkers.reduce((s, w) => s + w.days.length, 0),
+          wages_recorded: mockWorkers.reduce((s, w) => s + w.days.reduce((a, b) => a + b.wage, 0), 0),
+        },
+        escrow_held: 2350,
+        fees_earned: 8100,
+        inquiries: [],
+        workers: mockWorkers.map((w) => ({
+          id: w.id,
+          name: w.name,
+          phone: w.phone,
+          lang: w.lang,
+          skills: w.skills,
+          chowk_name: chowkLabel(w.chowk),
+          min_rate: w.min_rate,
+          showup_rate: w.showup_rate,
+          id_checked: true,
+          verified_days: w.days.length,
+        })),
+        contractors: mockContractors.map((c) => ({
+          ...c,
+          phone: '+910000000101',
+          open_jobs: 1,
+        })),
+      };
+    }
+    return requestJson<AdminOverview>('/api/admin/overview');
   },
 };
