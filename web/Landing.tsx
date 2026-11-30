@@ -4,7 +4,7 @@ import { api } from './api.ts';
 
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 
-export function Ring({ days, size = 148 }: { days: number; size?: number }) {
+export function Ring({ days, size = 140 }: { days: number; size?: number }) {
   const r = size / 2 - 12;
   const c = 2 * Math.PI * r;
   const pct = Math.min(days / 90, 1);
@@ -114,7 +114,6 @@ export function Landing() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [legal, setLegal] = useState<LegalDoc>(null);
 
-  // Get Started / Inquiry form state
   const [inqForm, setInqForm] = useState({
     name: '',
     phone: '',
@@ -130,7 +129,6 @@ export function Landing() {
   const [inqSuccess, setInqSuccess] = useState('');
   const [inqError, setInqError] = useState('');
 
-  // Quick Contact form state
   const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
   const [contactBusy, setContactBusy] = useState(false);
   const [contactSuccess, setContactSuccess] = useState('');
@@ -195,16 +193,15 @@ export function Landing() {
 
   return (
     <div className="lp">
-      {/* Top Navbar */}
+      {/* Top Navbar matching Labour27 */}
       <header className="lp-nav-wrap">
         <div className="lp-nav">
           <a className="lp-brand" href="#">
-            <span className="lp-brand-mark" aria-hidden="true">
-              KK
-            </span>
-            <span>
-              <span className="lp-brand-hi">कल काम</span>
-              <span className="lp-brand-en">Kal Kaam</span>
+            <img className="lp-brand-img" src="/kalkaam-logo.jpg" alt="Kal Kaam logo" width="40" height="40" />
+            <span className="lp-wordmark">
+              <span className="lp-wordmark-main">KALKAAM</span>
+              <span className="lp-wordmark-dot" />
+              <span className="lp-wordmark-sub">कल काम</span>
             </span>
           </a>
 
@@ -219,12 +216,12 @@ export function Landing() {
           </button>
 
           <nav className={`lp-links ${menuOpen ? 'open' : ''}`} aria-label="Main sections">
-            <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-            <a href="#how" onClick={() => setMenuOpen(false)}>Process</a>
-            <a href="#workforce" onClick={() => setMenuOpen(false)}>Workforce</a>
-            <a href="#portals" onClick={() => setMenuOpen(false)}>Portals</a>
-            <a href="#faq" onClick={() => setMenuOpen(false)}>FAQ</a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+            <a href="#">HOME</a>
+            <a href="#services" onClick={() => setMenuOpen(false)}>SERVICES</a>
+            <a href="#how" onClick={() => setMenuOpen(false)}>HOW IT WORKS</a>
+            <a href="#workforce" onClick={() => setMenuOpen(false)}>WORKFORCE</a>
+            <a href="#portals" onClick={() => setMenuOpen(false)}>PORTALS</a>
+            <a href="#contact" onClick={() => setMenuOpen(false)}>CONTACT</a>
             <a className="lp-btn lp-btn-yellow lp-btn-small" href="#demo" onClick={() => setMenuOpen(false)}>
               Live Demo →
             </a>
@@ -235,105 +232,101 @@ export function Landing() {
         </div>
       </header>
 
-      {/* Hero Bento Section */}
+      {/* Hero Bento Grid (Exact Labour27 Structure + Kal Kaam Voice-First Proof) */}
       <section className="lp-hero">
-        <div className="lp-hero-card">
-          <p className="lp-pill-eyebrow">
-            <span className="lp-dot" /> LIVE · VOICE-FIRST CONSTRUCTION WORKFORCE EXCHANGE
-          </p>
-          <h1>
-            <span className="lp-h1-hi">
-              कल का काम,
-              <br />
-              <em>आज एक कॉल में।</em>
-            </span>
-            <span className="lp-h1-en">
-              Voice-Booked Construction Crews. <em>Guaranteed Same-Day Pay.</em>
-            </span>
-          </h1>
-          <p className="lp-lede">
-            Contractors book verified crews with one voice note and fund <b>wages + 12% up front</b>. Kal Kaam
-            guarantees OTP check-in by 9:00 AM (or <b>replaces no-shows by 9:30</b>) and releases wages the same evening
-            — while workers build a verified <b>90-day BOCW welfare record</b> with zero typing.
-          </p>
-          <div className="lp-ctas">
-            <a className="lp-btn lp-btn-primary" href="#demo">
-              दोनों तरफ लाइव देखें · Live Split Demo →
-            </a>
-            <a className="lp-btn" href="#inquiry">
-              मज़दूर बुक करें · Hire Workforce
-            </a>
-            <a className="lp-btn lp-btn-ghost" href="#app">
-              ऐप खोलें · Open App
-            </a>
+        <div className="lp-hero-left">
+          <div className="lp-hero-card">
+            <p className="lp-pill-eyebrow">
+              <span className="lp-dot" /> LIVE · INDIA&apos;S VOICE-FIRST WORKFORCE EXCHANGE
+            </p>
+            <h1>
+              <span className="lp-h1-display">
+                Built for
+                <br />
+                <em>Construction</em>
+                <br />
+                <em>Sector.</em>
+                <br />
+                Powered by Voice.
+              </span>
+            </h1>
+            <div className="lp-yellow-rule" aria-hidden="true" />
+            <p className="lp-h1-hi-sub">कल का काम, आज एक कॉल में।</p>
+            <p className="lp-lede">
+              Kal Kaam connects construction contractors with verified masons &amp; crews by <b>voice alone</b> — with{' '}
+              <b>wages + 12% held in escrow</b>, 9:30 AM no-show replacement, same-evening payout, and a{' '}
+              <b>90-day BOCW welfare record</b>.
+            </p>
+            <div className="lp-ctas">
+              <a className="lp-btn" href="#inquiry">
+                Hire Workforce <span className="lp-arrow-badge">→</span>
+              </a>
+              <a className="lp-btn lp-btn-yellow" href="#demo">
+                Live Split Demo →
+              </a>
+              <a className="lp-btn lp-btn-ghost" href="#app">
+                Open App
+              </a>
+            </div>
           </div>
+
+          <a className="lp-sp-banner" href="#app/crew">
+            <div>
+              <span className="lp-kicker-mini">FOR SERVICE PROVIDERS / MUKADAMS</span>
+              <b>Earn 2% commission. Register workers &amp; fill crews.</b>
+            </div>
+            <span className="lp-sp-cta">SP Portal →</span>
+          </a>
         </div>
 
         <div className="lp-bento-right">
-          <div className="lp-bento-top">
-            <div className="lp-bento-tile lp-tile-yellow">
+          <div className="lp-bento-tile lp-tile-yellow lp-tile-hero-top">
+            <div>
               <b>{stats ? `${stats.verified_days}+` : '89+'}</b>
               <span>VERIFIED WORKER-DAYS LOGGED</span>
-              <small>OTP + Contractor Confirmed</small>
             </div>
+            <img className="lp-tile-icon" src="/kalkaam-logo.jpg" alt="" aria-hidden="true" width="44" height="44" />
+          </div>
+
+          <div className="lp-bento-mid">
             <div className="lp-bento-tile lp-tile-white">
-              <b>{stats ? stats.chowks : '3'} Chowks</b>
-              <span>9:30 AM REPLACEMENT</span>
-              <small>Standby Crew Pool</small>
+              <b>{stats ? `${stats.chowks} Chowks` : '3 Chowks'}</b>
+              <span>9:30 AM STANDBY REPLACEMENT</span>
             </div>
             <div className="lp-bento-tile lp-tile-black">
-              <b>3 Languages</b>
-              <span>हिन्दी · বাংলা · EN</span>
-              <small>Twilio + Browser Voice</small>
+              <b>3 Langs</b>
+              <span>हिन्दी · বাংলা · ENGLISH</span>
             </div>
           </div>
 
-          <div className="lp-call" aria-label="Voice call preview">
-            <div className="lp-call-top">
-              <span className="lp-dot" /> कल काम · Voice Call Active (No Typing)
-            </div>
-            <p className="lp-bubble lp-bubble-agent">
-              कल 9 बजे, Sharma Builders, Block C. ₹750 रोज़। पैसा पहले से जमा है। पक्का करें?
-            </p>
-            <p className="lp-bubble lp-bubble-worker">हाँ, पक्का।</p>
-            <p className="lp-bubble lp-bubble-agent">
-              पक्का हो गया। आपका OTP कोड है <b>5 9 0 9</b>।
-            </p>
-          </div>
-
-          <div className="lp-art-row">
-            <div className="lp-lock">
-              <span className="lp-lock-icon" aria-hidden="true" />
-              <div>
-                <b>₹750 जमा · Held</b>
-                <span>Escrow before shift starts</span>
-              </div>
-            </div>
-            <div className="lp-ringcard">
-              <Ring days={89} size={118} />
-              <p>
-                1 more verified day → <b>90-day BOCW certificate</b>
-              </p>
+          <div className="lp-photo-card">
+            <span className="lp-onsite-badge">ON-SITE · VOICE BOOKED</span>
+            <img
+              src="/hero-workers.jpg"
+              alt="Smiling Indian construction workers in yellow safety helmets raising hands on site"
+            />
+            <div className="lp-photo-caption">
+              <span>₹750/day held before shift · OTP check-in · Same-evening pay</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Marquee Trust Strip */}
+      {/* Scrolling Marquee Strip */}
       <div className="lp-marquee" aria-hidden="true">
         <div className="lp-marquee-track">
-          <span>★ ID &amp; AADHAAR CHECKED</span>
+          <span>★ GOVT. ID &amp; AADHAAR CHECKED</span>
           <span>★ WAGES HELD IN ESCROW</span>
-          <span>★ 9:30 AM NO-SHOW REPLACEMENT</span>
-          <span>★ HINDI · BENGALI · ENGLISH</span>
-          <span>★ GST INVOICES &amp; WAGE REGISTER CSV</span>
+          <span>★ 9:30 AM CREW GUARANTEE</span>
+          <span>★ HINDI · BENGALI · ENGLISH VOICE</span>
+          <span>★ GST PRO-FORMA &amp; WAGE REGISTER</span>
           <span>★ 90-DAY BOCW WELFARE RECORD</span>
           <span>★ TWILIO REAL PHONE LINE</span>
-          <span>★ ID &amp; AADHAAR CHECKED</span>
+          <span>★ GOVT. ID &amp; AADHAAR CHECKED</span>
           <span>★ WAGES HELD IN ESCROW</span>
-          <span>★ 9:30 AM NO-SHOW REPLACEMENT</span>
-          <span>★ HINDI · BENGALI · ENGLISH</span>
-          <span>★ GST INVOICES &amp; WAGE REGISTER CSV</span>
+          <span>★ 9:30 AM CREW GUARANTEE</span>
+          <span>★ HINDI · BENGALI · ENGLISH VOICE</span>
+          <span>★ GST PRO-FORMA &amp; WAGE REGISTER</span>
         </div>
       </div>
 
@@ -362,16 +355,57 @@ export function Landing() {
         <div className="lp-sec-head">
           <span className="lp-kicker-mono">01 / SERVICES</span>
           <h2>
-            Everything you need to staff, verify, and pay your crew.
-            <small>मज़दूर खोजने से लेकर हाज़िरी, मजदूरी और कागज़ी रिकॉर्ड तक सब एक जगह।</small>
+            Everything you need to staff, manage, and pay your workforce.
+            <small>मज़दूर खोजने से लेकर OTP हाज़िरी, मजदूरी और 90-दिन प्रमाणपत्र तक सब एक जगह।</small>
           </h2>
         </div>
+
+        {/* Voice & Site Check-in Showcase Strip */}
+        <div className="lp-showcase">
+          <div className="lp-showcase-photo">
+            <span className="lp-onsite-badge">SITE OTP VERIFICATION</span>
+            <img
+              src="/onsite-checkin.jpg"
+              alt="Site supervisor checking OTP on smartphone with mason in yellow safety helmet"
+            />
+          </div>
+          <div className="lp-showcase-voice">
+            <div className="lp-call">
+              <div className="lp-call-top">
+                <span className="lp-dot" /> कल काम · Voice Call Active (No Typing)
+              </div>
+              <p className="lp-bubble lp-bubble-agent">
+                कल 9 बजे, Sharma Builders, Block C. ₹750 रोज़। पैसा पहले से जमा है। पक्का करें?
+              </p>
+              <p className="lp-bubble lp-bubble-worker">हाँ, पक्का।</p>
+              <p className="lp-bubble lp-bubble-agent">
+                पक्का हो गया। आपका OTP कोड है <b>5 9 0 9</b>।
+              </p>
+            </div>
+            <div className="lp-art-row">
+              <div className="lp-lock">
+                <span className="lp-lock-icon" aria-hidden="true" />
+                <div>
+                  <b>₹750 जमा · Held</b>
+                  <span>Escrow before shift starts</span>
+                </div>
+              </div>
+              <div className="lp-ringcard">
+                <Ring days={89} size={108} />
+                <p>
+                  1 more verified day → <b>90-day BOCW certificate</b>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="lp-services-grid">
           <article className="lp-box lp-box-yellow">
-            <h3>Voice-Booked Skilled Labour</h3>
+            <h3>Skilled Labour Supply (Voice)</h3>
             <p>
-              Book verified masons, helpers, electricians, plumbers &amp; welders with a single Hindi/Hinglish voice note.
-              Workers confirm via voice phone call — no reading or typing required.
+              Book verified masons, helpers, electricians, plumbers &amp; welders with one Hindi/Hinglish voice note.
+              Workers accept via voice call — zero reading or typing required.
             </p>
             <a className="lp-box-link" href="#demo">
               Try Live Split Demo →
@@ -381,8 +415,8 @@ export function Landing() {
           <article className="lp-box">
             <h3>SP / Mukadam Network</h3>
             <p>
-              Crew leads (Service Providers) onboard workers, record physical ID checks, fill open job requests, and earn
-              2% commission automatically on every paid shift.
+              Crew leads (Service Providers) onboard workers, verify physical IDs, fill open job requests, and earn 2%
+              commission automatically on every paid shift.
             </p>
             <a className="lp-box-link" href="#app/crew">
               Open Mukadam Portal →
@@ -392,7 +426,7 @@ export function Landing() {
           <article className="lp-box">
             <h3>Any-Phone + Mobile Web</h3>
             <p>
-              Works on feature phones via Twilio voice webhooks in Hindi, Bengali &amp; English, and as a fast 375px
+              Works on basic feature phones via Twilio voice webhooks in Hindi, Bengali &amp; English, plus a 375px
               mobile-first web app for contractors &amp; supervisors.
             </p>
             <a className="lp-box-link" href="#app">
@@ -401,10 +435,10 @@ export function Landing() {
           </article>
 
           <article className="lp-box">
-            <h3>OTP &amp; No-Show Guarantee</h3>
+            <h3>Supervisor OTP Verification</h3>
             <p>
-              Workers check in at the site with a 4-digit OTP. Anyone who misses check-in is flagged as no-show and the
-              spot immediately reopens to standby chowk workers.
+              Workers check in at the site with a 4-digit OTP. Missing workers are flagged as no-shows and replaced from
+              standby chowk workers by 9:30 AM.
             </p>
             <a className="lp-box-link" href="#app/contractor">
               Open Contractor Desk →
@@ -414,19 +448,19 @@ export function Landing() {
           <article className="lp-box">
             <h3>Workforce Analytics</h3>
             <p>
-              Real-time contractor dashboard tracking attendance %, paid worker-days, wages disbursed, no-shows replaced,
-              supervisor ratings (1–5★), and site breakdowns.
+              Live contractor dashboards for attendance %, paid worker-days, wages disbursed, no-shows replaced, 1–5★
+              quality ratings, and site breakdowns.
             </p>
             <a className="lp-box-link" href="#app/contractor">
-              View Analytics →
+              View Live Analytics →
             </a>
           </article>
 
           <article className="lp-box">
-            <h3>Compliance, Escrow &amp; Docs</h3>
+            <h3>Compliance &amp; Docs</h3>
             <p>
-              Pro-forma &amp; final GST invoices (GST on service fee only), downloadable CSV wage registers, ID-checked
-              flags (no raw Aadhaar stored), and printable A4 90-day BOCW certificates.
+              ID-checked badges (zero raw ID numbers stored), GST pro-forma &amp; final invoices, downloadable CSV wage
+              registers, and printable A4 90-day BOCW certificates.
             </p>
             <a className="lp-box-link" href="#cert">
               Preview A4 Certificate →
@@ -440,14 +474,14 @@ export function Landing() {
         <div className="lp-sec-head">
           <span className="lp-kicker-mono">02 / PROCESS</span>
           <h2>
-            Hire a verified crew in three steps.
+            Hire workforce in three steps.
             <small>तीन आसान कदम: बोलें, OTP से हाज़िरी लगाएं, और शाम को पक्का रिकॉर्ड पाएं।</small>
           </h2>
         </div>
         <ol className="lp-steps">
           <li>
             <span className="lp-step-n">01 · &lt; 2 MIN</span>
-            <h3>बोलो · Voice Post</h3>
+            <h3>Post by Voice</h3>
             <p>
               Contractor speaks the requirement (&quot;2 mistri, Sector 62, ₹800&quot;) and holds wages + 12% service fee in
               escrow before shift start.
@@ -455,15 +489,15 @@ export function Landing() {
           </li>
           <li>
             <span className="lp-step-n">02 · SAME EVENING</span>
-            <h3>कॉल · Match &amp; OTP</h3>
+            <h3>Match &amp; OTP</h3>
             <p>
               Workers call in Hindi/Bengali/English, hear the contractor&apos;s on-time pay score, say &quot;हाँ&quot;, and get
-              a 4-digit check-in OTP. Mukadams can also assign crews directly.
+              a 4-digit check-in OTP. Mukadams can also fill crews directly.
             </p>
           </li>
           <li>
             <span className="lp-step-n">03 · SAME DAY PAY</span>
-            <h3>सबूत · Check-In &amp; Proof</h3>
+            <h3>Workers On Site &amp; Proof</h3>
             <p>
               OTP check-in confirms attendance (no-shows replaced from standby). Wages release that evening with wage
               slips, CSV register, and a verified day toward the 90-day BOCW certificate.
@@ -493,10 +527,10 @@ export function Landing() {
         </div>
       </section>
 
-      {/* 04 / PORTALS (ALL LIVE, ZERO 404s) */}
+      {/* 04 / PORTALS */}
       <section className="lp-section" id="portals">
         <div className="lp-sec-head">
-          <span className="lp-kicker-mono">04 / WORKSPACES &amp; PORTALS</span>
+          <span className="lp-kicker-mono">04 / PORTALS</span>
           <h2>
             Pick your workspace — every portal is live.
             <small>कोई डेड लिंक नहीं — मज़दूर, ठेकेदार, मुकादम और एडमिन सभी पोर्टल अभी चालू हैं।</small>
@@ -505,7 +539,7 @@ export function Landing() {
         <div className="lp-portals-grid">
           <div className="lp-box lp-box-yellow">
             <span className="lp-badge-live">● LIVE NOW</span>
-            <h3>मज़दूर कॉल · Worker Voice</h3>
+            <h3>Worker Voice Call · मज़दूर कॉल</h3>
             <p>
               Voice-only phone call screen in Hindi, Bengali &amp; English. Accept offers, hear pay reliability scores, and
               receive your 4-digit OTP.
@@ -517,7 +551,7 @@ export function Landing() {
 
           <div className="lp-box">
             <span className="lp-badge-live">● LIVE NOW</span>
-            <h3>ठेकेदार · Contractor / Company</h3>
+            <h3>Contractor / Company · ठेकेदार</h3>
             <p>
               Voice job parser, escrow hold, OTP check-in, no-show standby replacement, GST pro-forma invoices,
               analytics &amp; CSV wage register.
@@ -529,7 +563,7 @@ export function Landing() {
 
           <div className="lp-box">
             <span className="lp-badge-live">● LIVE NOW</span>
-            <h3>मुकादम · Service Provider</h3>
+            <h3>Service Provider / Mukadam · मुकादम</h3>
             <p>
               Onboard workers with ID verification, fill open site requests with your crew, and earn 2% commission on
               every verified shift.
@@ -541,7 +575,7 @@ export function Landing() {
 
           <div className="lp-box">
             <span className="lp-badge-live">● LIVE NOW</span>
-            <h3>एडमिन · Operations Panel</h3>
+            <h3>Admin Panel · एडमिन पैनल</h3>
             <p>
               Real-time platform ledger: total escrow held, platform fees, worker ID verification directory,
               contractors, and incoming project inquiries.
@@ -553,7 +587,7 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Live Backend Counters */}
+      {/* Live Telemetry */}
       <section className="lp-section lp-proof" aria-label="Live platform telemetry">
         <div className="lp-sec-head">
           <span className="lp-kicker-mono">LIVE TELEMETRY</span>
@@ -585,12 +619,12 @@ export function Landing() {
         </ul>
       </section>
 
-      {/* 05 / GET STARTED (Real SQLite-backed inquiry form) */}
+      {/* 05 / GET STARTED */}
       <section className="lp-section" id="inquiry">
         <div className="lp-sec-head">
           <span className="lp-kicker-mono">05 / GET STARTED</span>
           <h2>
-            Ready to staff your next site or join as a partner?
+            Ready to staff your next project?
             <small>अपनी ज़रूरत भेजें — या तुरंत ऊपर Live Demo / Contractor Desk आज़माएं।</small>
           </h2>
         </div>
@@ -598,7 +632,7 @@ export function Landing() {
         <form className="lp-form-card" onSubmit={(e) => void submitInquiry(e)}>
           <div className="lp-form-grid">
             <label className="lp-field">
-              <span>पूरा नाम · Full Name *</span>
+              <span>Full Name · पूरा नाम *</span>
               <input
                 required
                 value={inqForm.name}
@@ -607,7 +641,7 @@ export function Landing() {
               />
             </label>
             <label className="lp-field">
-              <span>फ़ोन नंबर · Phone *</span>
+              <span>Phone · फ़ोन नंबर *</span>
               <input
                 required
                 inputMode="tel"
@@ -617,7 +651,7 @@ export function Landing() {
               />
             </label>
             <label className="lp-field">
-              <span>ईमेल · Email</span>
+              <span>Email · ईमेल</span>
               <input
                 type="email"
                 value={inqForm.email}
@@ -626,7 +660,7 @@ export function Landing() {
               />
             </label>
             <label className="lp-field">
-              <span>कंपनी / साइट · Company / Site</span>
+              <span>Company / Site · कंपनी / साइट</span>
               <input
                 value={inqForm.company}
                 onChange={(e) => setInqForm({ ...inqForm, company: e.target.value })}
@@ -634,7 +668,7 @@ export function Landing() {
               />
             </label>
             <label className="lp-field">
-              <span>आप कौन हैं · I am a *</span>
+              <span>I am a · आप कौन हैं *</span>
               <select
                 value={inqForm.role}
                 onChange={(e) => setInqForm({ ...inqForm, role: e.target.value as InquiryRole })}
@@ -647,7 +681,7 @@ export function Landing() {
               </select>
             </label>
             <label className="lp-field">
-              <span>काम और संख्या · Trade &amp; Headcount</span>
+              <span>Trade &amp; Headcount · काम और संख्या</span>
               <div className="lp-field-split">
                 <select
                   value={inqForm.trade}
@@ -671,7 +705,7 @@ export function Landing() {
             </label>
           </div>
           <label className="lp-field" style={{ marginTop: 12 }}>
-            <span>संदेश / साइट विवरण · Site Location &amp; Notes</span>
+            <span>Message · साइट विवरण</span>
             <textarea
               rows={3}
               value={inqForm.message}
@@ -695,10 +729,10 @@ export function Landing() {
           )}
 
           <div className="lp-form-actions">
-            <button type="submit" className="lp-btn lp-btn-primary" disabled={inqBusy}>
-              {inqBusy ? 'भेजा जा रहा है...' : 'अनुरोध भेजें · Request Verified Crew →'}
+            <button type="submit" className="lp-btn" disabled={inqBusy}>
+              {inqBusy ? 'भेजा जा रहा है...' : 'Request Verified Crew'} <span className="lp-arrow-badge">→</span>
             </button>
-            <a className="lp-btn lp-btn-ghost" href="#demo">
+            <a className="lp-btn lp-btn-yellow" href="#demo">
               Or Launch Instant 2-Sided Demo →
             </a>
           </div>
@@ -745,15 +779,15 @@ export function Landing() {
         </div>
         <div className="lp-contact-grid">
           <div className="lp-box">
-            <h3>Kal Kaam Exchange · कल काम</h3>
+            <h3>Kal Kaam · कल काम</h3>
             <p>
               <b>Demo Coverage:</b> Noida Sector 62 &amp; 63 · Laxmi Nagar, Delhi NCR (built for pan-India chowks)
             </p>
             <p>
-              <b>Voice Support:</b> Hindi (hi-IN) · Bengali (bn-IN) · English (en-IN)
+              <b>Voice Languages:</b> Hindi (hi-IN) · Bengali (bn-IN) · English (en-IN)
             </p>
             <p>
-              <b>Open Source Repo:</b>{' '}
+              <b>Repository:</b>{' '}
               <a href="https://github.com/aadityaa0523/kalkaam" target="_blank" rel="noreferrer">
                 github.com/aadityaa0523/kalkaam
               </a>
@@ -817,15 +851,15 @@ export function Landing() {
         </div>
       </section>
 
-      {/* Final Banner */}
+      {/* Final CTA */}
       <section className="lp-final">
         <h2>दोनों तरफ, एक साथ, लाइव।</h2>
         <p>
           Watch a worker book a job by voice while the contractor&apos;s screen fills in, the wage is released, and the
           90th day unlocks the BOCW certificate.
         </p>
-        <a className="lp-btn lp-btn-primary" href="#demo">
-          लाइव डेमो शुरू करें · Start the Live Demo →
+        <a className="lp-btn" href="#demo">
+          Start the Live Demo <span className="lp-arrow-badge">→</span>
         </a>
       </section>
 

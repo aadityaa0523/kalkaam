@@ -143,8 +143,11 @@ function App() {
       <header className="app-header no-print">
         <div className="header-top">
           <a className="brand" href="#">
-            <span className="brand-hi">कल काम</span>
-            <span className="brand-en">Kal Kaam · Voice Work Exchange</span>
+            <img className="lp-brand-img" src="/kalkaam-logo.jpg" alt="" width="34" height="34" />
+            <div>
+              <span className="brand-hi">कल काम</span>
+              <span className="brand-en">Kal Kaam · Voice Work Exchange</span>
+            </div>
           </a>
           <div className="header-badges">
             <button
