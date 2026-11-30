@@ -1,9 +1,15 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openDb } from './db.ts';
-import { seed } from './seed.ts';
+import { turn } from './callflow.ts';
+import { today } from './dates.ts';
+import { HttpError, openDb } from './db.ts';
+import { checkin, complete, listJobs, postJobs } from './jobs.ts';
+import { areas } from './match.ts';
+import { parseJobs } from './parse.ts';
+import { ensureDemoJobs, seed } from './seed.ts';
+import { certificate, record } from './workdays.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const DB_PATH = process.env.DB_PATH ?? fileURLToPath(new URL('../data/kalkaam.db', import.meta.url));
@@ -11,6 +17,7 @@ const DB_PATH = process.env.DB_PATH ?? fileURLToPath(new URL('../data/kalkaam.db
 mkdirSync(dirname(DB_PATH), { recursive: true });
 const db = openDb(DB_PATH);
 seed(db);
+ensureDemoJobs(db, today());
 
 // Optional upgrades. The app must run without any of them (Round 2 rule).
 const keys = {
@@ -19,15 +26,66 @@ const keys = {
 };
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '50kb' }));
+
+const str = (v: unknown, name: string, max = 500): string => {
+  if (typeof v !== 'string' || v.length > max) throw new HttpError(400, `${name} must be a string up to ${max} characters`);
+  return v;
+};
 
 app.get('/api/health', (_req, res) => {
   const n = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n;
   res.json({
     ok: true,
-    counts: { chowks: n('chowk'), workers: n('worker'), contractors: n('contractor'), workdays: n('workday') },
+    counts: { chowks: n('chowk'), workers: n('worker'), contractors: n('contractor'), jobs: n('job'), workdays: n('workday') },
     keys: { speech: keys.speech ? 'set' : 'key not set', phone: keys.phone ? 'set' : 'key not set' },
   });
+});
+
+app.get('/api/workers', (_req, res) => {
+  res.json(db.prepare('SELECT id, name, phone, lang FROM worker ORDER BY name').all());
+});
+
+app.get('/api/contractors', (_req, res) => {
+  res.json(db.prepare('SELECT id, name, paid_on_time_rate FROM contractor ORDER BY name').all());
+});
+
+app.post('/api/call/turn', (req, res) => {
+  const lang = req.body?.lang;
+  if (lang !== undefined && !['hi', 'bn', 'en'].includes(lang)) throw new HttpError(400, 'lang must be hi, bn or en');
+  res.json(turn(db, { ...req.body, text: req.body?.text ?? '' }, today()));
+});
+
+app.post('/api/jobs/parse', (req, res) => {
+  res.json(parseJobs(str(req.body?.text, 'text'), areas(db), today()));
+});
+
+app.post('/api/jobs', (req, res) => {
+  res.json(postJobs(db, str(req.body?.contractor_id, 'contractor_id', 64), req.body?.jobs, today()));
+});
+
+app.get('/api/contractors/:id/jobs', (req, res) => {
+  res.json(listJobs(db, req.params.id));
+});
+
+app.post('/api/assignments/:id/checkin', (req, res) => {
+  res.json(checkin(db, req.params.id, str(req.body?.otp, 'otp', 8)));
+});
+
+app.post('/api/jobs/:id/complete', (req, res) => {
+  res.json(complete(db, req.params.id, req.body?.attendance));
+});
+
+app.get('/api/workers/:id/record', (req, res) => {
+  res.json(record(db, req.params.id, today()));
+});
+
+app.get('/api/workers/:id/certificate', (req, res) => {
+  res.json(certificate(db, req.params.id, today()));
+});
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
 });
 
 const dist = fileURLToPath(new URL('../web/dist', import.meta.url));
@@ -38,4 +96,12 @@ if (existsSync(dist)) {
   app.get('/', (_req, res) => res.type('text').send('Kal Kaam server is running. Build the web app with: npm run build'));
 }
 
-app.listen(PORT, () => console.log(`Kal Kaam on http://localhost:${PORT}`));
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+  const status = (err as { status?: number }).status; // e.g. malformed JSON from express.json()
+  if (status && status >= 400 && status < 500) return res.status(status).json({ error: 'Bad request' });
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong' });
+});
+
+app.listen(PORT, () => console.log(`Kal Kaam on http://localhost:${PORT} (today = ${today()})`));

@@ -1,10 +1,12 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { addDays } from './dates.ts';
+import { tx } from './db.ts';
 
 // Sample data only: names, phones and sites are made up for the demo.
 const CHOWKS = [
-  ['ch-noida-62', 'Sector 62 chowk', 'Noida', 28.6280, 77.3649],
-  ['ch-noida-63', 'Sector 63 chowk', 'Noida', 28.6210, 77.3812],
-  ['ch-laxmi', 'Laxmi Nagar chowk', 'Delhi', 28.6304, 77.2773],
+  ['ch-noida-62', 'Sector 62 chowk', 'Noida', 28.6280, 77.3649, ['sector 62', 'सेक्टर 62', 'sec 62', 'सेक्टर बासठ']],
+  ['ch-noida-63', 'Sector 63 chowk', 'Noida', 28.6210, 77.3812, ['sector 63', 'सेक्टर 63', 'sec 63', 'सेक्टर तिरसठ']],
+  ['ch-laxmi', 'Laxmi Nagar chowk', 'Delhi', 28.6304, 77.2773, ['laxmi nagar', 'lakshmi nagar', 'लक्ष्मी नगर', 'লক্ষ্মী নগর']],
 ] as const;
 
 const WORKERS = [
@@ -20,25 +22,37 @@ const CONTRACTORS = [
   ['c-gupta', 'Gupta Interiors', '+910000000102', 0.81, 600],
 ] as const;
 
+// Ramesh has 89 verified days, so finishing one demo job takes him to 90 and unlocks the certificate.
+export const RAMESH_SEED_DAYS = 89;
+
 export function seed(db: DatabaseSync): void {
   const count = db.prepare('SELECT COUNT(*) AS n FROM worker').get() as { n: number };
   if (count.n > 0) return; // already seeded
 
-  db.exec('BEGIN');
-  const ch = db.prepare('INSERT INTO chowk VALUES (?, ?, ?, ?, ?)');
-  for (const c of CHOWKS) ch.run(...c);
-  const w = db.prepare('INSERT INTO worker VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-  for (const [id, name, phone, lang, skills, chowk, rate, showup] of WORKERS)
-    w.run(id, name, phone, lang, JSON.stringify(skills), chowk, rate, showup);
-  const c = db.prepare('INSERT INTO contractor VALUES (?, ?, ?, ?, ?)');
-  for (const row of CONTRACTORS) c.run(...row);
+  tx(db, () => {
+    const ch = db.prepare('INSERT INTO chowk VALUES (?, ?, ?, ?, ?, ?)');
+    for (const [id, name, city, lat, lng, aliases] of CHOWKS) ch.run(id, name, city, lat, lng, JSON.stringify(aliases));
+    const w = db.prepare('INSERT INTO worker VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    for (const [id, name, phone, lang, skills, chowk, rate, showup] of WORKERS)
+      w.run(id, name, phone, lang, JSON.stringify(skills), chowk, rate, showup);
+    const c = db.prepare('INSERT INTO contractor VALUES (?, ?, ?, ?, ?)');
+    for (const row of CONTRACTORS) c.run(...row);
 
-  // Ramesh already has 63 verified days, so the 90-day certificate demo is close.
-  const d = db.prepare('INSERT INTO workday VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-  const start = new Date('2026-08-01');
-  for (let i = 0; i < 63; i++) {
-    const day = new Date(start.getTime() + i * 86_400_000).toISOString().slice(0, 10);
-    d.run(`wd-ramesh-${i}`, 'w-ramesh', i % 3 ? 'c-sharma' : 'c-gupta', day, 8, 'otp+contractor', 750, `SLIP-${1000 + i}`);
-  }
-  db.exec('COMMIT');
+    const d = db.prepare('INSERT INTO workday VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    for (let i = 0; i < RAMESH_SEED_DAYS; i++)
+      d.run(`wd-ramesh-${i}`, 'w-ramesh', i % 3 ? 'c-sharma' : 'c-gupta', addDays('2026-06-01', i), 8, 'otp+contractor', 750, `SLIP-${1000 + i}`);
+  });
+}
+
+// Keeps the demo working on any day: if no open jobs from today onwards, post tomorrow's sample jobs.
+export function ensureDemoJobs(db: DatabaseSync, today: string): void {
+  const open = db.prepare("SELECT COUNT(*) AS n FROM job WHERE status = 'open' AND date >= ?").get(today) as { n: number };
+  if (open.n > 0) return;
+  const date = addDays(today, 1);
+  const j = db.prepare('INSERT INTO job VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  tx(db, () => {
+    j.run(`job-${date}-1`, 'c-sharma', 'Sharma ji site, Block C', 'ch-noida-63', date, '09:00', 'mistri', 2, 750, 'open');
+    j.run(`job-${date}-2`, 'c-sharma', 'Sharma ji site, Block C', 'ch-noida-63', date, '09:00', 'helper', 10, 550, 'open');
+    j.run(`job-${date}-3`, 'c-gupta', 'Gupta ji flat, Laxmi Nagar', 'ch-laxmi', date, '10:00', 'painter', 3, 700, 'open');
+  });
 }

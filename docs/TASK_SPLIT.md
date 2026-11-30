@@ -104,7 +104,8 @@ Everything goes through the endpoints and types in `shared/types.ts`. Summary:
 
 ## Status
 - [x] Phase 0 skeleton + contract (Claude)
-- [ ] Server steps 1–6 (Claude)
+- [x] Server steps 1–5 (Claude): parser, matching, call flow, contractor jobs, work record + certificate. All endpoints in `shared/types.ts` are live on `claude/server`, with 24 tests passing
+- [ ] Server step 6 (Claude): real phone line via Exotel (optional keys)
 - [ ] Web steps 1–6 (Antigravity)
 
 ## Requests
