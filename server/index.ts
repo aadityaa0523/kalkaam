@@ -199,7 +199,10 @@ app.get('/api/admin/overview', (_req, res) => {
             (SELECT COUNT(*) FROM job j WHERE j.contractor_id = c.id AND j.status != 'done') AS open_jobs
      FROM contractor c ORDER BY c.name`,
   ).all();
-  const inquiries = db.prepare('SELECT * FROM inquiry ORDER BY created_at DESC LIMIT 30').all();
+  // This panel has no login on the public demo, so visitors' contact details are masked.
+  const mask = (v: string, keep: number) => (v ? '•'.repeat(Math.max(0, v.length - keep)) + v.slice(-keep) : v);
+  const inquiries = (db.prepare('SELECT * FROM inquiry ORDER BY created_at DESC LIMIT 30').all() as { phone: string; email: string }[])
+    .map((q) => ({ ...q, phone: mask(q.phone, 3), email: q.email ? mask(q.email.split('@')[0], 1) + '@' + (q.email.split('@')[1] ?? '') : q.email }));
   res.json({
     stats,
     escrow_held: openEscrow,
