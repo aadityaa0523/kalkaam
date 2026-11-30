@@ -2,6 +2,7 @@
 // commission on every paid worker-day (paid out of Kal Kaam's fee, see jobs.complete).
 import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { isSupportedLang } from '../shared/languages.ts';
 import type { CrewLeadSummary, CrewLeadView, CrewRequest, CrewWorker, FillResponse, Lang, Skill } from '../shared/types.ts';
 import { HttpError, tx } from './db.ts';
 import { newOtp } from './jobs.ts';
@@ -54,7 +55,7 @@ export function registerWorker(
   const phone = typeof body.phone === 'string' ? body.phone.replace(/\s+/g, '') : '';
   const skills = Array.isArray(body.skills) ? body.skills : [];
   const min_rate = body.min_rate;
-  const lang: Lang = body.lang === 'bn' || body.lang === 'en' ? body.lang : 'hi';
+  const lang: Lang = isSupportedLang(body.lang) ? body.lang : 'hi';
   if (!name || name.length > 60) throw new HttpError(400, 'Name is required (up to 60 characters)');
   if (!PHONE.test(phone)) throw new HttpError(400, 'Phone must be an Indian mobile like +919876543210');
   if (!skills.length || !skills.every((s): s is Skill => SKILLS.includes(s as Skill))) throw new HttpError(400, 'Pick at least one valid skill');

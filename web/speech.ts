@@ -1,3 +1,4 @@
+import { getLangMeta } from '../shared/languages.ts';
 import type { Lang } from '../shared/types.ts';
 
 interface SpeechAlternativeLike {
@@ -51,10 +52,8 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export function toBcp47(lang: Lang): 'hi-IN' | 'bn-IN' | 'en-IN' {
-  if (lang === 'bn') return 'bn-IN';
-  if (lang === 'en') return 'en-IN';
-  return 'hi-IN';
+export function toBcp47(lang: Lang): string {
+  return getLangMeta(lang).bcp47;
 }
 
 export function isSpeechRecognitionSupported(): boolean {

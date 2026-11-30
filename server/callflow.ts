@@ -2,7 +2,9 @@
 // both send one recognised sentence per turn and speak back `say`.
 import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { getLangMeta } from '../shared/languages.ts';
 import type { CallState, CallTurnRequest, CallTurnResponse, JobOffer, Lang, Skill } from '../shared/types.ts';
+import { CALL_MESSAGES, SKILL_NAME } from './callpacks.ts';
 import { addDays } from './dates.ts';
 import { HttpError } from './db.ts';
 import { accept, decline } from './jobs.ts';
@@ -10,91 +12,10 @@ import { areas, offersFor } from './match.ts';
 import { parseTurn } from './parse.ts';
 import { NEEDED_DAYS, record } from './workdays.ts';
 
-// ---------- what the agent says ----------
-
-const SKILL_NAME: Record<Lang, Record<Skill, string>> = {
-  hi: { mistri: 'मिस्त्री', helper: 'हेल्पर', beldar: 'बेलदार', painter: 'पेंटर', plumber: 'प्लंबर', electrician: 'बिजली मिस्त्री', loading: 'लोडिंग', carpenter: 'बढ़ई', welder: 'वेल्डर' },
-  bn: { mistri: 'রাজমিস্ত্রি', helper: 'হেল্পার', beldar: 'মজুর', painter: 'রংমিস্ত্রি', plumber: 'প্লাম্বার', electrician: 'ইলেকট্রিশিয়ান', loading: 'লোডিং', carpenter: 'ছুতোর মিস্ত্রি', welder: 'ওয়েল্ডার' },
-  en: { mistri: 'mason', helper: 'helper', beldar: 'labourer', painter: 'painter', plumber: 'plumber', electrician: 'electrician', loading: 'loading worker', carpenter: 'carpenter', welder: 'welder' },
-};
-
-const M = {
-  unknown: {
-    hi: 'यह नंबर अभी कल काम पर नहीं है। जुड़ने के लिए अपने चौक के साथी से बात करें।',
-    bn: 'এই নম্বরটি এখনও কাল কাম-এ নেই। যোগ দিতে আপনার চকের সাথীর সঙ্গে কথা বলুন।',
-    en: 'This number is not on Kal Kaam yet. Please ask your chowk partner to add you.',
-  },
-  greet: {
-    hi: 'नमस्ते {name} जी। कल का काम ढूँढें? आप {skill} हैं, {area} के पास, कम से कम {rate} रुपये। सही है? हाँ या नहीं बोलिए।',
-    bn: 'নমস্কার {name}। কালকের কাজ খুঁজব? আপনি {skill}, {area} এর কাছে, কমপক্ষে {rate} টাকা। ঠিক আছে? হ্যাঁ বা না বলুন।',
-    en: 'Hello {name}. Shall I find work for tomorrow? You are a {skill}, near {area}, at least {rate} rupees. Is that right? Say yes or no.',
-  },
-  ask_profile: {
-    hi: 'बताइए, आप क्या काम करते हैं, किस चौक के पास, और रोज़ का कम से कम कितना रेट?',
-    bn: 'বলুন, আপনি কী কাজ করেন, কোন চকের কাছে, আর দিনে কমপক্ষে কত টাকা?',
-    en: 'Tell me what work you do, near which chowk, and your minimum daily rate.',
-  },
-  ask_skill: { hi: 'आप क्या काम करते हैं? जैसे मिस्त्री, हेल्पर, पेंटर।', bn: 'আপনি কী কাজ করেন? যেমন রাজমিস্ত্রি, হেল্পার, রংমিস্ত্রি।', en: 'What work do you do? For example mason, helper, painter.' },
-  ask_area: { hi: 'किस चौक या सेक्टर के पास?', bn: 'কোন চক বা সেক্টরের কাছে?', en: 'Near which chowk or sector?' },
-  ask_rate: { hi: 'रोज़ का कम से कम कितना रेट चाहिए?', bn: 'দিনে কমপক্ষে কত টাকা চাই?', en: 'What is your minimum daily rate?' },
-  confirm_profile: {
-    hi: 'ठीक है। {skill}, {area} के पास, कम से कम {rate} रुपये। सही है?',
-    bn: 'ঠিক আছে। {skill}, {area} এর কাছে, কমপক্ষে {rate} টাকা। ঠিক তো?',
-    en: 'Okay. {skill}, near {area}, at least {rate} rupees. Is that right?',
-  },
-  offer: {
-    hi: '{day} {time} बजे, {contractor} की साइट, {site}। {rate} रुपये रोज़। पैसा पहले से जमा है। यह ठेकेदार {paid} प्रतिशत बार समय पर पैसा देता है। पक्का करें? हाँ या नहीं।',
-    bn: '{day} {time} টায়, {contractor} এর সাইট, {site}। দিনে {rate} টাকা। টাকা আগে থেকেই জমা আছে। এই ঠিকাদার {paid} শতাংশ বার সময়ে টাকা দেন। পাকা করব? হ্যাঁ বা না।',
-    en: '{day} at {time}, {contractor} site, {site}. {rate} rupees a day. The money is already held. This contractor pays on time {paid} percent of the time. Shall I confirm? Yes or no.',
-  },
-  no_offer: {
-    hi: 'अभी आपके रेट पर काम नहीं मिला। काम मिलते ही हम आपको कॉल करेंगे।',
-    bn: 'এখন আপনার রেটে কাজ পাওয়া যায়নি। কাজ পেলেই আমরা ফোন করব।',
-    en: 'No work at your rate right now. We will call you as soon as we find some.',
-  },
-  confirmed: {
-    hi: 'पक्का हो गया। {day} {time} बजे {site} पहुँचिए। आपका कोड है {otp}। फिर से: {otp}। साइट पर यह कोड बताइए।',
-    bn: 'পাকা হয়ে গেল। {day} {time} টায় {site} পৌঁছান। আপনার কোড {otp}। আবার বলছি: {otp}। সাইটে এই কোড বলবেন।',
-    en: 'Confirmed. Reach {site} {day} at {time}. Your code is {otp}. Again: {otp}. Tell this code at the site.',
-  },
-  checkin_ask: {
-    hi: 'नमस्ते {name} जी। {site} पर काम हुआ? हाँ या नहीं।',
-    bn: 'নমস্কার {name}। {site} এ কাজ হয়েছে? হ্যাঁ বা না।',
-    en: 'Hello {name}. Did you work at {site}? Yes or no.',
-  },
-  checkin_hours: { hi: 'कितने घंटे काम किया?', bn: 'কত ঘণ্টা কাজ করেছেন?', en: 'How many hours did you work?' },
-  checkin_no: {
-    hi: 'ठीक है, दर्ज कर लिया। कोई दिक्कत हो तो फिर से कॉल करें।',
-    bn: 'ঠিক আছে, লিখে রাখলাম। কোনো সমস্যা হলে আবার ফোন করুন।',
-    en: 'Okay, noted. Call again if there is any problem.',
-  },
-  paid_ask: { hi: '{hours} घंटे दर्ज किए। क्या ठेकेदार ने पैसा दे दिया?', bn: '{hours} ঘণ্টা লেখা হল। ঠিকাদার কি টাকা দিয়েছেন?', en: '{hours} hours noted. Did the contractor pay you?' },
-  paid_done: {
-    hi: '{hours} घंटे दर्ज किए। आपके {wage} रुपये भेज दिए गए हैं। अब आपके {days} दिन पक्के हैं। {next}',
-    bn: '{hours} ঘণ্টা লেখা হল। আপনার {wage} টাকা পাঠানো হয়েছে। এখন আপনার {days} দিন পাকা। {next}',
-    en: '{hours} hours noted. Your {wage} rupees have been sent. You now have {days} verified days. {next}',
-  },
-  paid_yes: { hi: 'बढ़िया। अब आपके {days} दिन पक्के हैं। {next}', bn: 'খুব ভালো। এখন আপনার {days} দিন পাকা। {next}', en: 'Great. You now have {days} verified days. {next}' },
-  paid_no: {
-    hi: 'हम ठेकेदार से बात करेंगे। आपका पैसा जमा है, रुकेगा नहीं।',
-    bn: 'আমরা ঠিকাদারের সঙ্গে কথা বলব। আপনার টাকা জমা আছে, আটকাবে না।',
-    en: 'We will talk to the contractor. Your money is held and will not be stopped.',
-  },
-  cert_ready: {
-    hi: 'आपके 90 दिन पूरे हो गए। लेबर कार्ड के लिए आपका सर्टिफिकेट तैयार है।',
-    bn: 'আপনার ৯০ দিন পূর্ণ হয়েছে। লেবার কার্ডের জন্য আপনার সার্টিফিকেট তৈরি।',
-    en: 'You have completed 90 days. Your certificate for the labour card is ready.',
-  },
-  cert_left: { hi: '{left} दिन और, फिर लेबर कार्ड का सर्टिफिकेट।', bn: 'আর {left} দিন, তারপর লেবার কার্ডের সার্টিফিকেট।', en: '{left} more days, then your labour card certificate.' },
-  sorry: { hi: 'माफ़ कीजिए, समझ नहीं आया। {q}', bn: 'দুঃখিত, বুঝতে পারিনি। {q}', en: 'Sorry, I did not understand. {q}' },
-  bye: { hi: 'धन्यवाद। फिर मिलेंगे।', bn: 'ধন্যবাদ। আবার কথা হবে।', en: 'Thank you. Talk soon.' },
-  tomorrow: { hi: 'कल', bn: 'কাল', en: 'tomorrow' },
-  today: { hi: 'आज', bn: 'আজ', en: 'today' },
-} satisfies Record<string, Record<Lang, string>>;
-
-type Key = keyof typeof M;
+type Key = keyof typeof CALL_MESSAGES;
+const packOf = (lang: Lang) => getLangMeta(lang).pack;
 const fill = (lang: Lang, key: Key, v: Record<string, string | number> = {}) =>
-  M[key][lang].replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+  CALL_MESSAGES[key][packOf(lang)].replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 // ---------- sessions ----------
 
@@ -155,7 +76,7 @@ function start(db: DatabaseSync, req: CallTurnRequest, today: string): CallTurnR
 
 function profileVars(db: DatabaseSync, s: Session) {
   const area = areas(db).find((a) => a.id === s.profile.area)?.name ?? '';
-  return { skill: s.profile.skill ? SKILL_NAME[s.lang][s.profile.skill] : '', area, rate: s.profile.rate ?? '' };
+  return { skill: s.profile.skill ? SKILL_NAME[packOf(s.lang)][s.profile.skill] : '', area, rate: s.profile.rate ?? '' };
 }
 
 function ask(s: Session, state: CallState, say: string): CallTurnResponse {
@@ -278,8 +199,9 @@ function spokenTime(hhmm: string): string {
 }
 
 function dayWord(lang: Lang, date: string, today: string): string {
-  if (date === today) return M.today[lang];
-  if (date === addDays(today, 1)) return M.tomorrow[lang];
+  const p = packOf(lang);
+  if (date === today) return CALL_MESSAGES.today[p];
+  if (date === addDays(today, 1)) return CALL_MESSAGES.tomorrow[p];
   return date;
 }
 

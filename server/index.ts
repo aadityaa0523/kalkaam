@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isSupportedLang } from '../shared/languages.ts';
 import { turn } from './callflow.ts';
 import { today } from './dates.ts';
 import { HttpError, openDb } from './db.ts';
@@ -77,7 +78,7 @@ app.get('/api/contractors', (_req, res) => {
 
 app.post('/api/call/turn', (req, res) => {
   const lang = req.body?.lang;
-  if (lang !== undefined && !['hi', 'bn', 'en'].includes(lang)) throw new HttpError(400, 'lang must be hi, bn or en');
+  if (lang !== undefined && !isSupportedLang(lang)) throw new HttpError(400, 'Unsupported language code');
   res.json(turn(db, { ...req.body, text: req.body?.text ?? '' }, today()));
 });
 

@@ -1,7 +1,9 @@
 // The API contract between the server (Claude) and the web app (Antigravity).
 // Change this file only by agreement; both sides build against it. See docs/TASK_SPLIT.md.
 
-export type Lang = 'hi' | 'bn' | 'en';
+import type { LangCode } from './languages.ts';
+
+export type Lang = LangCode;
 export type Skill = 'mistri' | 'helper' | 'beldar' | 'painter' | 'plumber' | 'electrician' | 'loading' | 'carpenter' | 'welder';
 
 // ---------- Worker voice call (POST /api/call/turn) ----------

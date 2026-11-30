@@ -2,6 +2,8 @@ import './styles.css';
 import './landing.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { getLangMeta, isSupportedLang } from '../shared/languages.ts';
+import type { Lang } from '../shared/types.ts';
 import { AdminPanel } from './AdminPanel.tsx';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
 import { Certificate } from './Certificate.tsx';
@@ -28,31 +30,41 @@ const FALLBACK_CONTRACTORS: ContractorSummary[] = [
 ];
 
 function langLabel(lang: string): string {
-  if (lang === 'bn') return 'বাংলা / BN';
-  if (lang === 'en') return 'English / EN';
-  return 'हिन्दी / HI';
+  const m = getLangMeta(lang);
+  return `${m.native} / ${m.code.toUpperCase()}`;
 }
 
 type Route = 'landing' | 'demo' | 'app' | 'cert';
+const cleanHash = (h: string) => h.split('?')[0];
 const routeOf = (h: string): Route => {
-  if (h === '#demo') return 'demo';
-  if (h === '#cert') return 'cert';
-  if (h === '#app' || h.startsWith('#app/')) return 'app';
+  const base = cleanHash(h);
+  if (base === '#demo') return 'demo';
+  if (base === '#cert') return 'cert';
+  if (base === '#app' || base.startsWith('#app/')) return 'app';
   return 'landing';
 };
 
 const tabFromHash = (h: string): Tab | null => {
-  if (h === '#app/contractor') return 'contractor';
-  if (h === '#app/crew') return 'crew';
-  if (h === '#app/record') return 'record';
-  if (h === '#app/admin') return 'admin';
-  if (h === '#app') return 'call';
+  const base = cleanHash(h);
+  if (base === '#app/contractor') return 'contractor';
+  if (base === '#app/crew') return 'crew';
+  if (base === '#app/record') return 'record';
+  if (base === '#app/admin') return 'admin';
+  if (base === '#app') return 'call';
   return null;
+};
+
+const langFromHash = (h: string): Lang | undefined => {
+  const idx = h.indexOf('?');
+  if (idx < 0) return undefined;
+  const code = new URLSearchParams(h.slice(idx + 1)).get('lang');
+  return isSupportedLang(code) ? code : undefined;
 };
 
 function App() {
   const [route, setRoute] = useState<Route>(routeOf(window.location.hash));
   const [tab, setTab] = useState<Tab>(() => tabFromHash(window.location.hash) ?? 'call');
+  const [hashLang, setHashLang] = useState<Lang | undefined>(() => langFromHash(window.location.hash));
   const [showDemoControls, setShowDemoControls] = useState(false);
 
   useEffect(() => {
@@ -61,6 +73,7 @@ function App() {
       setRoute(routeOf(h));
       const nextTab = tabFromHash(h);
       if (nextTab) setTab(nextTab);
+      setHashLang(langFromHash(h));
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', onHash);
@@ -224,7 +237,7 @@ function App() {
           </div>
         )}
 
-        {tab === 'call' && <WorkerCall worker={currentWorker} />}
+        {tab === 'call' && <WorkerCall worker={currentWorker} initialLang={hashLang} />}
 
         {tab === 'contractor' && <Contractor contractor={currentContractor} />}
 

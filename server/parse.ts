@@ -7,10 +7,26 @@ import { addDays } from './dates.ts';
 export interface Area { id: string; name: string; aliases: string[] }
 
 export function normalize(text: string): string {
+  const digitBase = (ch: string): number | null => {
+    const cp = ch.codePointAt(0)!;
+    if (cp >= 0x0966 && cp <= 0x096f) return 0x0966; // Devanagari
+    if (cp >= 0x09e6 && cp <= 0x09ef) return 0x09e6; // Bengali / Assamese
+    if (cp >= 0x0a66 && cp <= 0x0a6f) return 0x0a66; // Gurmukhi (Punjabi)
+    if (cp >= 0x0ae6 && cp <= 0x0aef) return 0x0ae6; // Gujarati
+    if (cp >= 0x0b66 && cp <= 0x0b6f) return 0x0b66; // Odia
+    if (cp >= 0x0be6 && cp <= 0x0bef) return 0x0be6; // Tamil
+    if (cp >= 0x0c66 && cp <= 0x0c6f) return 0x0c66; // Telugu
+    if (cp >= 0x0ce6 && cp <= 0x0cef) return 0x0ce6; // Kannada
+    if (cp >= 0x0d66 && cp <= 0x0d6f) return 0x0d66; // Malayalam
+    return null;
+  };
   return text
     .normalize('NFC')
     .toLowerCase()
-    .replace(/[०-९০-৯]/g, (d) => String(d.codePointAt(0)! - (d >= '০' ? 0x09e6 : 0x0966)))
+    .replace(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/g, (d) => {
+      const base = digitBase(d);
+      return base === null ? d : String(d.codePointAt(0)! - base);
+    })
     .replace(/[₹,.!?।|;:()"'/-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -53,15 +69,18 @@ const AMBIGUOUS = new Set(['do', 'saath']);
 // ---------- skills ----------
 
 const SKILLS: Record<Skill, string[]> = {
-  mistri: ['mistri', 'mistry', 'mason', 'raj', 'raj mistri', 'मिस्त्री', 'मिस्तरी', 'राज', 'राजमिस्त्री', 'মিস্ত্রি', 'রাজমিস্ত্রি'],
-  helper: ['helper', 'helpers', 'हेल्पर', 'হেল্পার'],
-  beldar: ['beldar', 'mazdoor', 'majdoor', 'labour', 'बेलदार', 'मजदूर', 'मज़दूर', 'মজুর'],
-  painter: ['painter', 'painters', 'पेंटर', 'पेन्टर', 'পেইন্টার', 'রংমিস্ত্রি'],
-  plumber: ['plumber', 'प्लंबर', 'प्लम्बर', 'প্লাম্বার'],
-  electrician: ['electrician', 'बिजली', 'बिजली वाला', 'इलेक्ट्रीशियन', 'इलेक्ट्रिशियन', 'ইলেকট্রিশিয়ান'],
-  loading: ['loading', 'loader', 'palledar', 'लोडिंग', 'पल्लेदार', 'লোডিং'],
-  carpenter: ['carpenter', 'badhai', 'barhai', 'kaarpenter', 'बढ़ई', 'बढई', 'कारपेंटर', 'ছুতোর', 'কার্পেন্টার'],
-  welder: ['welder', 'welding', 'वेल्डर', 'वेल्डिंग', 'ওয়েল্ডার'],
+  mistri: [
+    'mistri', 'mistry', 'mason', 'raj', 'raj mistri', 'मिस्त्री', 'मिस्तरी', 'राज', 'राजमिस्त्री',
+    'মিস্ত্রি', 'রাজমিস্ত্রি', 'गवंडी', 'मेस्त्री', 'మేస్త్రీ', 'மேஸ்திரி', 'કડિયો', 'ಮೇಸ್ತ್ರಿ', 'മേസ്തിരി', 'ਮਿਸਤਰੀ', 'ମିସ୍ତ୍ରୀ', 'مستری',
+  ],
+  helper: ['helper', 'helpers', 'हेल्पर', 'হেল্পার', 'मदतनीस', 'సహాయకుడు', 'உதவியாளர்', 'હેલ્પર', 'ಸಹಾಯಕ', 'ഹെൽപ്പർ', 'ਹੈਲਪਰ', 'ହେଲ୍ପର'],
+  beldar: ['beldar', 'mazdoor', 'majdoor', 'labour', 'बेलदार', 'मजदूर', 'मज़दूर', 'মজুর', 'कामगार', 'కూలీ', 'கூலி', 'મજૂર', 'ಕೂಲಿ', 'തൊഴിലാളി', 'ਮਜ਼ਦੂਰ', 'ଶ୍ରମିକ', 'مزدور'],
+  painter: ['painter', 'painters', 'पेंटर', 'पेन्टर', 'পেইন্টার', 'রংমিস্ত্রি', 'रंगारी', 'పెయింటర్', 'பெயிண்டர்', 'પેઇન્ટર', 'ಪೇಂಟರ್', 'പെയിന്റർ', 'ਪੇਂਟਰ', 'ପେଣ୍ଟର'],
+  plumber: ['plumber', 'प्लंबर', 'प्लम्बर', 'প্লাম্বার', 'प्लंबर', 'ప్లంబర్', 'பிளம்பர்', 'પ્લમ્બર', 'ಪ್ಲಂಬರ್', 'പ്ലംബർ', 'ਪਲੰਬਰ', 'ପ୍ଲମ୍ବର'],
+  electrician: ['electrician', 'बिजली', 'बिजली वाला', 'इलेक्ट्रीशियन', 'इलेक्ट्रिशियन', 'ইলেকট্রিশিয়ান', 'वीजतंत्री', 'ఎలక్ట్రీషియన్', 'எலக்ட்ரீஷியன்', 'ઇલેક્ટ્રિશિયન', 'ಎಲೆಕ್ಟ್ರೀಷಿಯನ್', 'ഇലക്ട്രീഷ്യൻ', 'ਇਲੈਕਟ੍ਰੀਸ਼ੀਅਨ'],
+  loading: ['loading', 'loader', 'palledar', 'लोडिंग', 'पल्लेदार', 'লোডিং', 'हमाल', 'లోడింగ్', 'லோடிங்', 'લોડિંગ', 'ಲೋಡಿಂಗ್', 'ലോഡിംഗ്', 'ਲੋਡਿੰਗ'],
+  carpenter: ['carpenter', 'badhai', 'barhai', 'kaarpenter', 'बढ़ई', 'बढई', 'कारपेंटर', 'ছুতোর', 'কার্পেন্টার', 'सुतार', 'వడ్రంగి', 'தச்சர்', 'સુથાર', 'ಬಡಗಿ', 'ആശാരി', 'ਤਰਖਾਣ', 'ବଢ଼େଇ'],
+  welder: ['welder', 'welding', 'वेल्डर', 'वेल्डिंग', 'ওয়েল্ডার', 'वेलडर', 'వెల్డర్', 'வெல்டர்', 'વેલ્ડર', 'ವೆಲ್ಡರ್', 'വെൽഡർ', 'ਵੈਲਡਰ'],
 };
 const SKILL_LIST = Object.entries(SKILLS).map(([s, a]) => [s as Skill, a.map(normalize)] as const);
 const TOKEN_SKILL = new Map<string, Skill>();
@@ -108,13 +127,25 @@ export function findNumbers(tokens: string[]): Num[] {
 // ---------- intents ----------
 
 const INTENTS: [string, string[]][] = [
-  ['not_paid', ['nahi mila', 'nahin mila', 'नहीं मिला', 'नही मिला', 'পাইনি']],
-  ['paid', ['mil gaya', 'mila', 'मिल गया', 'मिल गए', 'मिला', 'পেয়েছি']],
-  ['repeat', ['phir se', 'fir se', 'dobara', 'dubara', 'फिर से', 'दोबारा', 'repeat', 'again', 'আবার']],
-  ['want_work', ['kaam chahiye', 'kaam do', 'काम चाहिए', 'काम चाहिये', 'काम दो', 'want work', 'কাজ চাই', 'কাজ দরকার']],
-  ['no', ['nahi', 'nahin', 'na', 'mat', 'no', 'नहीं', 'नही', 'ना', 'मत', 'না']],
-  ['yes', ['haan', 'haa', 'ha', 'han', 'ji', 'theek', 'thik', 'pakka', 'ok', 'okay', 'yes', 'hua', 'ho gaya',
-    'हाँ', 'हां', 'हा', 'जी', 'ठीक', 'पक्का', 'हुआ', 'हो गया', 'হ্যাঁ', 'হাঁ', 'ঠিক', 'ওকে']],
+  ['not_paid', ['nahi mila', 'nahin mila', 'नहीं मिला', 'नही मिला', 'পাইনি', 'नाही मिळाले', 'రాలేదు', 'கிடைக்கவில்லை', 'મળ્યા નથી', 'ಸಿಕ್ಕಿಲ್ಲ', 'കിട്ടിയില്ല', 'ਨਹੀਂ ਮਿਲੇ', 'ମିଳିନାହିଁ', 'نہیں ملا']],
+  ['paid', ['mil gaya', 'mila', 'मिल गया', 'मिल गए', 'मिला', 'পেয়েছি', 'मिळाले', 'వచ్చింది', 'கிடைத்தது', 'મળ્યા', 'ಸಿಕ್ಕಿದೆ', 'കിട്ടി', 'ਮਿਲ ਗਏ', 'ମିଳିଲା', 'مل گیا']],
+  ['repeat', ['phir se', 'fir se', 'dobara', 'dubara', 'फिर से', 'दोबारा', 'repeat', 'again', 'আবার', 'पुन्हा', 'మళ్ళీ', 'மீண்டும்', 'ફરીથી', 'ಮತ್ತೆ', 'വീണ്ടും', 'ਦੁਬਾਰਾ', 'ପୁଣି', 'دوبارہ']],
+  ['want_work', ['kaam chahiye', 'kaam do', 'काम चाहिए', 'काम चाहिये', 'काम दो', 'want work', 'কাজ চাই', 'কাজ দরকার', 'काम पाहिजे', 'పని కావాలి', 'வேலை வேண்டும்', 'કામ જોઈએ', 'ಕೆಲಸ ಬೇಕು', 'ജോലി വേണം', 'ਕੰਮ ਚਾਹੀਦਾ', 'କାମ ଦରକାର', 'کام چاہیے', 'काम चाहीं']],
+  ['no', ['nahi', 'nahin', 'na', 'mat', 'no', 'नहीं', 'नही', 'ना', 'मत', 'না', 'नाही', 'नको', 'కాదు', 'వద్దు', 'இல்லை', 'வேண்டாம்', 'ના', 'ಇಲ್ಲ', 'ಬೇಡ', 'അല്ല', 'വേണ്ട', 'ਨਹੀਂ', 'ନା', 'نہیں', 'नाहीं']],
+  ['yes', [
+    'haan', 'haa', 'ha', 'han', 'ji', 'theek', 'thik', 'pakka', 'ok', 'okay', 'yes', 'hua', 'ho gaya',
+    'हाँ', 'हां', 'हा', 'जी', 'ठीक', 'पक्का', 'हुआ', 'हो गया', 'हँ', 'ठीक बा',
+    'হ্যাঁ', 'হাঁ', 'ঠিক', 'ওকে',
+    'हो', 'होय', 'बरोबर', 'अवश्य',
+    'అవును', 'సరే',
+    'ஆம்', 'சரி',
+    'હા', 'બરાબર',
+    'ಹೌದು', 'ಸರಿ',
+    'അതെ', 'ശരി',
+    'ਹਾਂ', 'ਠੀਕ',
+    'ହଁ', 'ଠିକ୍',
+    'ہاں', 'جی ہاں',
+  ]],
 ].map(([k, list]) => [k, (list as string[]).map(normalize)] as [string, string[]]);
 
 function findArea(norm: string, areas: Area[]): { area: Area; alias: string } | null {

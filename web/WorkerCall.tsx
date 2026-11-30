@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getLangMeta, LANGUAGES, type CallPack } from '../shared/languages.ts';
 import type { CallState, CallTurnResponse, JobOffer, Lang } from '../shared/types.ts';
 import { api, type WorkerSummary } from './api.ts';
 import {
@@ -11,49 +12,125 @@ import {
 
 interface WorkerCallProps {
   worker: WorkerSummary;
+  initialLang?: Lang;
   onTurnComplete?: () => void;
 }
 
-const QUICK_REPLIES: Record<CallState, Record<Lang, string[]>> = {
+const QUICK_REPLIES: Record<CallState, Record<CallPack, string[]>> = {
   greet: {
     hi: ['मैं मिस्त्री हूँ, सेक्टर 62, 750 रुपये', 'हाँ, काम चाहिए'],
     bn: ['আমি মিস্ত্রি, সেক্টর ৬২, ৭৫০ টাকা', 'হ্যাঁ, কাজ চাই'],
     en: ['I am a mason, Sector 62, 750 rupees', 'Yes, I want work'],
+    mr: ['मी गवंडी आहे, सेक्टर 62, 750 रुपये', 'हो, काम पाहिजे'],
+    te: ['నేను మేస్త్రీని, సెక్టార్ 62, 750 రూపాయలు', 'అవును, పని కావాలి'],
+    ta: ['நான் மேஸ்திரி, செக்டர் 62, 750 ரூபாய்', 'ஆம், வேலை வேண்டும்'],
+    gu: ['હું કડિયો છું, સેક્ટર 62, 750 રૂપિયા', 'હા, કામ જોઈએ'],
+    kn: ['ನಾನು ಮೇಸ್ತ್ರಿ, ಸೆಕ್ಟರ್ 62, 750 ರೂಪಾಯಿ', 'ಹೌದು, ಕೆಲಸ ಬೇಕು'],
+    ml: ['ഞാൻ മേസ്തിരിയാണ്, സെക്ടർ 62, 750 രൂപ', 'അതെ, ജോലി വേണം'],
+    pa: ['ਮੈਂ ਮਿਸਤਰੀ ਹਾਂ, ਸੈਕਟਰ 62, 750 ਰੁਪਏ', 'ਹਾਂ, ਕੰਮ ਚਾਹੀਦਾ'],
+    or: ['ମୁଁ ମିସ୍ତ୍ରୀ, ସେକ୍ଟର 62, 750 ଟଙ୍କା', 'ହଁ, କାମ ଦରକାର'],
+    ur: ['میں مستری ہوں، سیکٹر 62، 750 روپے', 'ہاں، کام چاہیے'],
+    bho: ['हम मिस्त्री बानी, सेक्टर 62, 750 रुपिया', 'हँ, काम चाहीं'],
+    hinglish: ['Main mistri hoon, Sector 62, 750 rupaye', 'Haan, kaam chahiye'],
   },
   ask_profile: {
     hi: ['मैं मिस्त्री हूँ, सेक्टर 62, 750 रुपये', 'हेल्पर, सेक्टर 63, 550 रुपये'],
     bn: ['আমি মিস্ত্রি, সেক্টর ৬২, ৭৫০ টাকা', 'হেল্পার, সেক্টর ৬৩, ৫৫০ টাকা'],
     en: ['Mason, Sector 62, 750 rupees', 'Helper, Sector 63, 550 rupees'],
+    mr: ['गवंडी, सेक्टर 62, 750 रुपये', 'हेल्पर, सेक्टर 63, 550 रुपये'],
+    te: ['మేస్త్రీ, సెక్టార్ 62, 750 రూపాయలు', 'హెల్పర్, సెక్టార్ 63, 550'],
+    ta: ['மேஸ்திரி, செக்டர் 62, 750 ரூபாய்', 'உதவியாளர், செக்டர் 63, 550'],
+    gu: ['કડિયો, સેક્ટર 62, 750 રૂપિયા', 'હેલ્પર, સેક્ટર 63, 550'],
+    kn: ['ಮೇಸ್ತ್ರಿ, ಸೆಕ್ಟರ್ 62, 750 ರೂಪಾಯಿ', 'ಸಹಾಯಕ, ಸೆಕ್ಟರ್ 63, 550'],
+    ml: ['മേസ്തിരി, സെക്ടർ 62, 750 രൂപ', 'ഹെൽപ്പർ, സെക്ടർ 63, 550'],
+    pa: ['ਮਿਸਤਰੀ, ਸੈਕਟਰ 62, 750 ਰੁਪਏ', 'ਹੈਲਪਰ, ਸੈਕਟਰ 63, 550'],
+    or: ['ମିସ୍ତ୍ରୀ, ସେକ୍ଟର 62, 750 ଟଙ୍କା', 'ହେଲ୍ପର, ସେକ୍ଟର 63, 550'],
+    ur: ['مستری، سیکٹر 62، 750 روپے', 'ہیلپر، سیکٹر 63، 550'],
+    bho: ['मिस्त्री, सेक्टर 62, 750 रुपिया', 'हेल्पर, सेक्टर 63, 550'],
+    hinglish: ['Mistri, Sector 62, 750 rupaye', 'Helper, Sector 63, 550'],
   },
   confirm_profile: {
     hi: ['हाँ, सही है', 'नहीं, बदलें'],
     bn: ['হ্যাঁ, ঠিক আছে', 'না, বদলান'],
     en: ['Yes, that is right', 'No, change it'],
+    mr: ['हो, बरोबर आहे', 'नाही, बदला'],
+    te: ['అవును, సరే', 'కాదు'],
+    ta: ['ஆம், சரி', 'இல்லை'],
+    gu: ['હા, બરાબર', 'ના'],
+    kn: ['ಹೌದು, ಸರಿ', 'ಇಲ್ಲ'],
+    ml: ['അതെ, ശരി', 'അല്ല'],
+    pa: ['ਹਾਂ, ਠੀਕ ਹੈ', 'ਨਹੀਂ'],
+    or: ['ହଁ, ଠିକ୍', 'ନା'],
+    ur: ['ہاں، صحیح ہے', 'نہیں'],
+    bho: ['हँ, ठीक बा', 'नाहीं'],
+    hinglish: ['Haan, sahi hai', 'Nahi'],
   },
   offer: {
     hi: ['हाँ', 'नहीं'],
     bn: ['হ্যাঁ', 'না'],
     en: ['Yes', 'No'],
+    mr: ['हो', 'नाही'],
+    te: ['అవును', 'కాదు'],
+    ta: ['ஆம்', 'இல்லை'],
+    gu: ['હા', 'ના'],
+    kn: ['ಹೌದು', 'ಇಲ್ಲ'],
+    ml: ['അതെ', 'അല്ല'],
+    pa: ['ਹਾਂ', 'ਨਹੀਂ'],
+    or: ['ହଁ', 'ନା'],
+    ur: ['ہاں', 'نہیں'],
+    bho: ['हँ', 'ना'],
+    hinglish: ['Haan', 'Nahi'],
   },
   confirmed: {
     hi: ['8 घंटे काम किया', 'काम हो गया'],
     bn: ['৮ ঘণ্টা কাজ করেছি', 'কাজ শেষ'],
     en: ['Worked 8 hours', 'Work done'],
+    mr: ['8 तास काम केले', 'हो'],
+    te: ['8 గంటలు', 'అవును'],
+    ta: ['8 மணி நேரம்', 'ஆம்'],
+    gu: ['8 કલાક', 'હા'],
+    kn: ['8 ಗಂಟೆ', 'ಹೌದು'],
+    ml: ['8 മണിക്കൂർ', 'അതെ'],
+    pa: ['8 ਘੰਟੇ', 'ਹਾਂ'],
+    or: ['8 ଘଣ୍ଟା', 'ହଁ'],
+    ur: ['8 گھنٹے', 'ہاں'],
+    bho: ['8 घंटा', 'हँ'],
+    hinglish: ['8 ghante kaam kiya', 'Haan'],
   },
   checkin: {
     hi: ['8 घंटे', '10 घंटे'],
     bn: ['৮ ঘণ্টা', '১০ ঘণ্টা'],
     en: ['8 hours', '10 hours'],
+    mr: ['8 तास', '10 तास'],
+    te: ['8 గంటలు', '10 గంటలు'],
+    ta: ['8 மணி', '10 மணி'],
+    gu: ['8 કલાક', '10 કલાક'],
+    kn: ['8 ಗಂಟೆ', '10 ಗಂಟೆ'],
+    ml: ['8 മണിക്കൂർ', '10 മണിക്കൂർ'],
+    pa: ['8 ਘੰਟੇ', '10 ਘੰਟੇ'],
+    or: ['8 ଘଣ୍ଟା', '10 ଘଣ୍ଟା'],
+    ur: ['8 گھنٹے', '10 گھنٹے'],
+    bho: ['8 घंटा', '10 घंटा'],
+    hinglish: ['8 ghante', '10 ghante'],
   },
   paid_check: {
     hi: ['हाँ, मिल गई', 'नहीं मिली'],
     bn: ['হ্যাঁ, পেয়েছি', 'পাইনি'],
     en: ['Yes, paid', 'Not paid'],
+    mr: ['हो, मिळाले', 'नाही मिळाले'],
+    te: ['అవును, వచ్చింది', 'రాలేదు'],
+    ta: ['ஆம், கிடைத்தது', 'கிடைக்கவில்லை'],
+    gu: ['હા, મળ્યા', 'મળ્યા નથી'],
+    kn: ['ಹೌದು, ಸಿಕ್ಕಿದೆ', 'ಸಿಕ್ಕಿಲ್ಲ'],
+    ml: ['അതെ, കിട്ടി', 'കിട്ടിയില്ല'],
+    pa: ['ਹਾਂ, ਮਿਲ ਗਏ', 'ਨਹੀਂ ਮਿਲੇ'],
+    or: ['ହଁ, ମିଳିଲା', 'ମିଳିନାହିଁ'],
+    ur: ['ہاں، مل گیا', 'نہیں ملا'],
+    bho: ['हँ, मिल गइल', 'ना मिलल'],
+    hinglish: ['Haan, mil gaya', 'Nahi mila'],
   },
   end: {
-    hi: [],
-    bn: [],
-    en: [],
+    hi: [], bn: [], en: [], mr: [], te: [], ta: [], gu: [], kn: [], ml: [], pa: [], or: [], ur: [], bho: [], hinglish: [],
   },
 };
 
@@ -68,15 +145,16 @@ const STATE_LABELS: Record<CallState, { hi: string; en: string }> = {
   end: { hi: 'कॉल समाप्त', en: 'Call ended' },
 };
 
-const LANG_OPTIONS: { code: Lang; label: string }[] = [
+const QUICK_LANG_OPTIONS: { code: Lang; label: string }[] = [
   { code: 'hi', label: 'हिन्दी' },
   { code: 'bn', label: 'বাংলা' },
+  { code: 'mr', label: 'मराठी' },
   { code: 'en', label: 'English' },
 ];
 
-export function WorkerCall({ worker, onTurnComplete }: WorkerCallProps) {
+export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallProps) {
   const speechSupported = isSpeechRecognitionSupported();
-  const [lang, setLang] = useState<Lang>(worker.lang);
+  const [lang, setLang] = useState<Lang>(initialLang ?? worker.lang);
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [callState, setCallState] = useState<CallState>('greet');
   const [agentSay, setAgentSay] = useState<string>('');
@@ -122,7 +200,7 @@ export function WorkerCall({ worker, onTurnComplete }: WorkerCallProps) {
   // Reset call when demo worker changes
   useEffect(() => {
     cleanupAudio();
-    setLang(worker.lang);
+    setLang(initialLang ?? worker.lang);
     setSessionId(undefined);
     sessionIdRef.current = undefined;
     setCallState('greet');
@@ -137,7 +215,7 @@ export function WorkerCall({ worker, onTurnComplete }: WorkerCallProps) {
     setFallbackText('');
     setSpeechNotice('');
     setError('');
-  }, [worker.id, worker.lang, cleanupAudio]);
+  }, [worker.id, worker.lang, initialLang, cleanupAudio]);
 
   useEffect(() => cleanupAudio, [cleanupAudio]);
 
@@ -260,19 +338,20 @@ export function WorkerCall({ worker, onTurnComplete }: WorkerCallProps) {
   };
 
   const stateInfo = STATE_LABELS[callState];
-  const quickReplies = QUICK_REPLIES[callState]?.[lang] ?? [];
+  const langMeta = getLangMeta(lang);
+  const quickReplies = QUICK_REPLIES[callState]?.[langMeta.pack] ?? [];
 
   return (
     <div className="call-screen">
-      {/* Language switcher */}
+      {/* Language switcher (30 Indian languages) */}
       <div className="card-muted" aria-label="Call language">
         <div className="lang-row">
           <div className="bilingual-stack">
-            <span className="hi-main">भाषा चुनें</span>
-            <span className="en-sub">Voice Language</span>
+            <span className="hi-main">भाषा चुनें (30 भाषाएँ)</span>
+            <span className="en-sub">Voice Language · {langMeta.bcp47}</span>
           </div>
-          <div className="lang-chips" role="group" aria-label="Language options">
-            {LANG_OPTIONS.map((opt) => (
+          <div className="lang-chips" role="group" aria-label="Popular languages">
+            {QUICK_LANG_OPTIONS.map((opt) => (
               <button
                 key={opt.code}
                 type="button"
@@ -285,6 +364,21 @@ export function WorkerCall({ worker, onTurnComplete }: WorkerCallProps) {
             ))}
           </div>
         </div>
+        <label className="lang-select-wrap">
+          <select
+            className="input-control lang-select"
+            aria-label="Choose from all 30 Indian languages"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
+            disabled={listening}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.native} — {l.english} ({l.bcp47})
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {/* Start Call vs Active Call */}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { LANGUAGES } from '../shared/languages.ts';
 import type { CrewLeadSummary, CrewLeadView, FillResponse, Lang, Skill } from '../shared/types.ts';
 import { api } from './api.ts';
 
@@ -207,7 +208,11 @@ export function CrewLead() {
               onChange={(e) => setForm({ ...form, min_rate: Number(e.target.value) })} />
           </label>
           <select className="input-control" value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value as Lang })} aria-label="Call language">
-            <option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="en">English</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.native} — {l.english}
+              </option>
+            ))}
           </select>
           <label className="chip-check">
             <input type="checkbox" checked={form.id_checked} onChange={(e) => setForm({ ...form, id_checked: e.target.checked })} />

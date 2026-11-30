@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LANGUAGES } from '../shared/languages.ts';
 import type { DemoStats, InquiryRole } from '../shared/types.ts';
 import { api } from './api.ts';
 
@@ -294,8 +295,8 @@ export function Landing() {
               <span>9:30 AM STANDBY REPLACEMENT</span>
             </div>
             <div className="lp-bento-tile lp-tile-black">
-              <b>3 Langs</b>
-              <span>हिन्दी · বাংলা · ENGLISH</span>
+              <b>30 Langs</b>
+              <span>हिन्दी · বাংলা · मराठी · தமிழ் +26</span>
             </div>
           </div>
 
@@ -318,14 +319,14 @@ export function Landing() {
           <span>★ GOVT. ID &amp; AADHAAR CHECKED</span>
           <span>★ WAGES HELD IN ESCROW</span>
           <span>★ 9:30 AM CREW GUARANTEE</span>
-          <span>★ HINDI · BENGALI · ENGLISH VOICE</span>
+          <span>★ 30 INDIAN LANGUAGES &amp; DIALECTS</span>
           <span>★ GST PRO-FORMA &amp; WAGE REGISTER</span>
           <span>★ 90-DAY BOCW WELFARE RECORD</span>
           <span>★ TWILIO REAL PHONE LINE</span>
           <span>★ GOVT. ID &amp; AADHAAR CHECKED</span>
           <span>★ WAGES HELD IN ESCROW</span>
           <span>★ 9:30 AM CREW GUARANTEE</span>
-          <span>★ HINDI · BENGALI · ENGLISH VOICE</span>
+          <span>★ 30 INDIAN LANGUAGES &amp; DIALECTS</span>
           <span>★ GST PRO-FORMA &amp; WAGE REGISTER</span>
         </div>
       </div>
@@ -613,10 +614,29 @@ export function Landing() {
         </div>
         <ul className="lp-badges">
           <li>Real phone line (Twilio)</li>
-          <li>Hindi · Bengali · English</li>
+          <li>30 Indian Languages &amp; Dialects</li>
           <li>45 automated tests</li>
           <li>Zero-key fallback built in</li>
         </ul>
+      </section>
+
+      {/* 30 Supported Indian Languages & Dialects */}
+      <section className="lp-section" id="languages">
+        <div className="lp-sec-head">
+          <span className="lp-kicker-mono">30 LANGUAGES &amp; DIALECTS</span>
+          <h2>
+            Speak in your own mother tongue — 30 Indian languages supported.
+            <small>कोई भी भाषा चुनें और तुरंत आवाज़ कॉल शुरू करें · Click any language to start a voice call.</small>
+          </h2>
+        </div>
+        <div className="lp-lang-wall">
+          {LANGUAGES.map((l) => (
+            <a key={l.code} className="lp-lang-pill" href={`#app?lang=${l.code}`}>
+              <b>{l.native}</b>
+              <span>{l.english}</span>
+            </a>
+          ))}
+        </div>
       </section>
 
       {/* 05 / GET STARTED */}
@@ -784,7 +804,7 @@ export function Landing() {
               <b>Demo Coverage:</b> Noida Sector 62 &amp; 63 · Laxmi Nagar, Delhi NCR (built for pan-India chowks)
             </p>
             <p>
-              <b>Voice Languages:</b> Hindi (hi-IN) · Bengali (bn-IN) · English (en-IN)
+              <b>Voice Languages:</b> 30 Indian languages &amp; dialects (Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Bhojpuri &amp; more)
             </p>
             <p>
               <b>Repository:</b>{' '}

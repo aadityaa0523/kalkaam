@@ -4,18 +4,11 @@
 import express, { type Request, type Router } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CallTurnResponse, Lang } from '../shared/types.ts';
+import { getLangMeta } from '../shared/languages.ts';
+import type { CallTurnResponse } from '../shared/types.ts';
 import { turn } from './callflow.ts';
 import { today } from './dates.ts';
 import { HttpError } from './db.ts';
-
-// Speech recognition and voice per language. hi-IN and en-IN recognition are in Twilio's docs;
-// bn-IN recognition is not confirmed there, so test a Bengali call before relying on it.
-const VOICE: Record<Lang, { stt: string; voice: string }> = {
-  hi: { stt: 'hi-IN', voice: 'Google.hi-IN-Wavenet-A' },
-  bn: { stt: 'bn-IN', voice: 'Google.bn-IN-Wavenet-A' },
-  en: { stt: 'en-IN', voice: 'Google.en-IN-Wavenet-A' },
-};
 
 // Words the recogniser should expect on this line.
 const HINTS = 'हाँ,नहीं,पक्का,फिर से,मिस्त्री,हेल्पर,बेलदार,पेंटर,प्लंबर,घंटे,सेक्टर,लक्ष्मी नगर,पैसा मिला';
@@ -37,11 +30,11 @@ const xml = (s: string) =>
 
 // One call-flow response → TwiML: speak, then listen for the next sentence (or hang up when done).
 export function twiml(r: CallTurnResponse, actionUrl: string): string {
-  const v = VOICE[r.lang];
-  const say = `<Say voice="${v.voice}" language="${v.stt}">${xml(r.say)}</Say>`;
+  const v = getLangMeta(r.lang);
+  const say = `<Say voice="${v.twilioVoice}" language="${v.twilioStt}">${xml(r.say)}</Say>`;
   const body = r.done
     ? `${say}<Hangup/>`
-    : `<Gather input="speech" language="${v.stt}" speechTimeout="auto" timeout="6" actionOnEmptyResult="true" ` +
+    : `<Gather input="speech" language="${v.twilioStt}" speechTimeout="auto" timeout="6" actionOnEmptyResult="true" ` +
       `hints="${xml(HINTS)}" action="${xml(actionUrl)}" method="POST">${say}</Gather>`;
   return `<?xml version="1.0" encoding="UTF-8"?><Response>${body}</Response>`;
 }
