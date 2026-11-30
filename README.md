@@ -13,7 +13,7 @@
 ![theme](https://img.shields.io/badge/theme-Livelihoods%20%26%20small%20business-b45309)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[Live app](https://kalkaam.onrender.com)** · **[Side-by-side demo](https://kalkaam.onrender.com/#demo)** · **[Demo video](#demo-video)** · **[Pitch deck (PDF)](docs/KalKaam_Pitch_Deck.pdf)**
+**[Live app](https://kalkaam.onrender.com)** · **[Side-by-side demo](https://kalkaam.onrender.com/#demo)** · **[Demo video](https://youtu.be/HVM15MTEnk8)** · **[Pitch deck (PDF)](docs/KalKaam_Pitch_Deck.pdf)**
 
 *Scaler × Wispr Flow · India Runs on Voice · Round 2 · Team CONGNIVISTA*
 
@@ -55,7 +55,7 @@ Every morning, crores of construction workers stand at a **labour chowk** hoping
 
 ## Demo video
 
-▶️ **YouTube: _add the link here after uploading_**
+▶️ **[Watch on YouTube](https://youtu.be/HVM15MTEnk8)** (2 min 40 s)
 
 What it shows, in order: the website → language switch → a worker's Hindi phone call → accepting a job → check-in code → supervisor check-in → same-day wage release → the 90th day and the welfare certificate → a contractor booking by voice note → a mukadam filling a crew → analytics, invoice and wage register → the admin panel.
 
