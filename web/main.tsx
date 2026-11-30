@@ -2,6 +2,7 @@ import './styles.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
+import { Contractor } from './Contractor.tsx';
 import { WorkerCall } from './WorkerCall.tsx';
 
 type Tab = 'call' | 'contractor' | 'record' | 'certificate';
@@ -149,15 +150,7 @@ function App() {
 
         {tab === 'call' && <WorkerCall worker={currentWorker} />}
 
-        {tab === 'contractor' && (
-          <section className="card">
-            <h1 className="bilingual-stack" style={{ margin: 0, fontSize: 22 }}>
-              <span className="hi-main">ठेकेदार स्क्रीन</span>
-              <span className="en-sub">Contractor Desk — {currentContractor.name}</span>
-            </h1>
-            <p style={{ marginBottom: 0 }}>ठेकेदार स्क्रीन अगले चरण में जुड़ रही है। / Coming in step 4.</p>
-          </section>
-        )}
+        {tab === 'contractor' && <Contractor contractor={currentContractor} />}
 
         {tab === 'record' && (
           <section className="card">
