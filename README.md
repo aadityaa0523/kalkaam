@@ -11,6 +11,7 @@
 ![keys](https://img.shields.io/badge/API%20keys-none%20needed-2ea44f)
 ![node](https://img.shields.io/badge/node-24-339933)
 ![theme](https://img.shields.io/badge/theme-Livelihoods%20%26%20small%20business-b45309)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **[Live app](https://kalkaam.onrender.com)** · **[Side-by-side demo](https://kalkaam.onrender.com/#demo)** · **[Demo video](#demo-video)** · **[Pitch deck (PDF)](docs/KalKaam_Pitch_Deck.pdf)**
 
@@ -250,6 +251,6 @@ tests/    48 tests (node --test)
 
 **Kal Kaam: the work record for India's construction workers.**
 
-Built by Team CONGNIVISTA for *India Runs on Voice* (Scaler × Wispr Flow).
+Built by Team CONGNIVISTA for *India Runs on Voice* (Scaler × Wispr Flow). MIT licensed.
 
 </div>
