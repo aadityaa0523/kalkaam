@@ -3,6 +3,7 @@ import { LANGUAGES } from '../shared/languages.ts';
 import type { DemoStats, InquiryRole, Lang } from '../shared/types.ts';
 import { api } from './api.ts';
 import { getUiDict, useSiteLang } from './i18n.ts';
+import { speakText, stopSpeaking } from './speech.ts';
 
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 
@@ -88,6 +89,22 @@ export function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [legal, setLegal] = useState<LegalDoc>(null);
+  const [playingSample, setPlayingSample] = useState(false);
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  const toggleSampleAudio = () => {
+    if (playingSample) {
+      stopSpeaking();
+      setPlayingSample(false);
+      return;
+    }
+    setPlayingSample(true);
+    speakText(t.showcase.voiceOffer, siteLang, {
+      onStart: () => setPlayingSample(true),
+      onEnd: () => setPlayingSample(false),
+    });
+  };
 
   const [inqForm, setInqForm] = useState({
     name: '',
@@ -346,7 +363,7 @@ export function Landing() {
 
         <div className="lp-showcase">
           <div className="lp-showcase-photo">
-            <span className="lp-onsite-badge">SITE OTP VERIFICATION</span>
+            <span className="lp-onsite-badge">{t.showcase.siteOtpBadge}</span>
             <img
               src="/onsite-checkin.jpg"
               alt="Site supervisor checking OTP on smartphone with mason in yellow safety helmet"
@@ -354,30 +371,29 @@ export function Landing() {
           </div>
           <div className="lp-showcase-voice">
             <div className="lp-call">
-              <div className="lp-call-top">
-                <span className="lp-dot" /> {t.brandSub} · Voice Call Active (No Typing)
+              <div className="lp-call-top" style={{ justifyContent: 'space-between' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <span className="lp-dot" /> {t.brandSub} · {t.showcase.voiceActive}
+                </span>
+                <button type="button" className="lp-play-voice-btn" onClick={toggleSampleAudio}>
+                  {playingSample ? t.showcase.stopBtn : t.showcase.playBtn}
+                </button>
               </div>
-              <p className="lp-bubble lp-bubble-agent">
-                कल 9 बजे, Sharma Builders, Block C. ₹750 रोज़। पैसा पहले से जमा है। पक्का करें?
-              </p>
-              <p className="lp-bubble lp-bubble-worker">हाँ, पक्का।</p>
-              <p className="lp-bubble lp-bubble-agent">
-                पक्का हो गया। आपका OTP कोड है <b>5 9 0 9</b>।
-              </p>
+              <p className="lp-bubble lp-bubble-agent">{t.showcase.voiceOffer}</p>
+              <p className="lp-bubble lp-bubble-worker">{t.showcase.voiceYes}</p>
+              <p className="lp-bubble lp-bubble-agent">{t.showcase.voiceOtp}</p>
             </div>
             <div className="lp-art-row">
               <div className="lp-lock">
                 <span className="lp-lock-icon" aria-hidden="true" />
                 <div>
-                  <b>₹750 Held</b>
-                  <span>Escrow before shift starts</span>
+                  <b>{t.showcase.escrowTitle}</b>
+                  <span>{t.showcase.escrowSub}</span>
                 </div>
               </div>
               <div className="lp-ringcard">
                 <Ring days={89} size={108} />
-                <p>
-                  1 more verified day → <b>90-day BOCW certificate</b>
-                </p>
+                <p>{t.showcase.ringNote}</p>
               </div>
             </div>
           </div>
@@ -427,7 +443,7 @@ export function Landing() {
         </div>
         <div className="lp-trades-grid">
           {TRADE_DEFS.map((td) => (
-            <a key={td.key} className={`lp-trade-card ${'featured' in td && td.featured ? 'featured' : ''}`} href="#app/contractor">
+            <a key={td.key} className={`lp-trade-card ${'featured' in td && td.featured ? 'featured' : ''}`} href={`#app/contractor?trade=${td.key}`}>
               <span className="lp-trade-hi">{t.trades[td.key]}</span>
               <strong className="lp-trade-en">{td.key.toUpperCase()}</strong>
               <span className="lp-trade-rate">{td.rate}</span>
@@ -469,19 +485,19 @@ export function Landing() {
         <div className="lp-counters">
           <div>
             <b>{stats ? stats.matches : '—'}</b>
-            <span>jobs confirmed by voice</span>
+            <span>{t.telemetry[0]}</span>
           </div>
           <div>
             <b>{stats ? inr(stats.wages_recorded) : '—'}</b>
-            <span>wages on verified days</span>
+            <span>{t.telemetry[1]}</span>
           </div>
           <div>
             <b>{stats ? stats.verified_days : '—'}</b>
-            <span>verified work days</span>
+            <span>{t.telemetry[2]}</span>
           </div>
           <div>
             <b>{stats ? stats.open_jobs : '—'}</b>
-            <span>open jobs for tomorrow</span>
+            <span>{t.telemetry[3]}</span>
           </div>
         </div>
         <ul className="lp-badges">

@@ -89,13 +89,32 @@ export interface UiDict {
     backBtn: string;
     demoHeading: string;
     demoReset: string;
+    demoResetMsg: string;
     demoSteps: [string, string][];
     workerPhoneLabel: string;
     contractorLabel: string;
     recordLabel: string;
     certBack: string;
     certPrint: string;
+    contractorHeading: string;
+    crewHeading: string;
+    recordDaysLeft: string;
+    recordReady: string;
+    adminHeading: string;
   };
+  showcase: {
+    siteOtpBadge: string;
+    voiceActive: string;
+    voiceOffer: string;
+    voiceYes: string;
+    voiceOtp: string;
+    playBtn: string;
+    stopBtn: string;
+    escrowTitle: string;
+    escrowSub: string;
+    ringNote: string;
+  };
+  telemetry: [string, string, string, string];
   faqs: [string, string][];
 }
 
@@ -211,6 +230,7 @@ const EN: UiDict = {
     backBtn: 'Back',
     demoHeading: 'Both sides, live',
     demoReset: 'Reset demo',
+    demoResetMsg: 'Demo reset: Ramesh is back at 89 days with fresh jobs.',
     demoSteps: [
       ['Ramesh calls', 'Press "Start Voice Call", say or tap yes twice'],
       ['OTP at site', 'Contractor enters the 4-digit code from the phone'],
@@ -222,7 +242,25 @@ const EN: UiDict = {
     recordLabel: 'VERIFIED RECORD',
     certBack: 'Back to Record',
     certPrint: 'Print / Save A4 PDF',
+    contractorHeading: 'Record Requirement by Voice',
+    crewHeading: 'Crew Lead / Mukadam Portal',
+    recordDaysLeft: 'more verified days to 90-day BOCW eligibility',
+    recordReady: '90 verified days reached! Certificate ready',
+    adminHeading: 'Admin & Operations Panel',
   },
+  showcase: {
+    siteOtpBadge: 'SITE OTP VERIFICATION',
+    voiceActive: 'Voice Call Active (No Typing)',
+    voiceOffer: 'Tomorrow 9 AM, Sharma Builders, Block C. ₹750 per day. Wages are already held in escrow. Confirm?',
+    voiceYes: 'Yes, confirmed.',
+    voiceOtp: 'Confirmed. Your check-in OTP is 5 9 0 9.',
+    playBtn: '▶ Play Voice Sample',
+    stopBtn: '■ Stop',
+    escrowTitle: '₹750 Held',
+    escrowSub: 'Escrow before shift starts',
+    ringNote: '1 more verified day → 90-day BOCW certificate',
+  },
+  telemetry: ['jobs confirmed by voice', 'wages on verified days', 'verified work days', 'open jobs for tomorrow'],
   faqs: [
     ['How fast can Kal Kaam deploy verified construction workers?', 'Kal Kaam matches workers the evening before via voice calls. Workers check in by 9:00 AM with a 4-digit OTP, and no-shows are replaced by 9:30 AM.'],
     ['How are workers verified without compromising privacy?', 'Crew leads verify physical Aadhaar/PAN during onboarding and record id_checked=true without ever storing sensitive ID numbers.'],
@@ -292,6 +330,7 @@ const PACKS: Record<CallPack, DeepPartial<UiDict>> = {
     app: {
       tabCall: 'मज़दूर कॉल', tabContractor: 'ठेकेदार', tabCrew: 'मुकादम', tabRecord: 'रिकॉर्ड',
       adminBtn: 'एडमिन', backBtn: 'वापस', demoHeading: 'दोनों तरफ, लाइव', demoReset: 'डेमो रीसेट',
+      demoResetMsg: 'डेमो रीसेट हो गया: रमेश फिर से 89 दिन पर और नए काम तैयार हैं।',
       demoSteps: [
         ['रमेश कॉल करता है', 'Start call दबाएं, दो बार "हाँ" बोलें या चुनें'],
         ['साइट पर OTP', 'फ़ोन का 4-अंक कोड ठेकेदार में डालें'],
@@ -300,7 +339,30 @@ const PACKS: Record<CallPack, DeepPartial<UiDict>> = {
       ],
       workerPhoneLabel: 'मज़दूर का फ़ोन', contractorLabel: 'ठेकेदार', recordLabel: 'पक्का रिकॉर्ड',
       certBack: 'रिकॉर्ड पर वापस', certPrint: 'प्रिंट / PDF सेव करें',
+      contractorHeading: 'बोलकर काम की ज़रूरत डालें', crewHeading: 'मुकादम पोर्टल',
+      recordDaysLeft: 'दिन और, 90-दिन BOCW प्रमाणपत्र के लिए', recordReady: '90 दिन पूरे! प्रमाणपत्र तैयार है', adminHeading: 'ऑपरेशंस और एडमिन पैनल',
     },
+    showcase: {
+      siteOtpBadge: 'साइट OTP सत्यापन',
+      voiceActive: 'आवाज़ कॉल चालू (बिना टाइप किए)',
+      voiceOffer: 'कल 9 बजे, Sharma Builders, Block C. ₹750 रोज़। पैसा पहले से जमा है। पक्का करें?',
+      voiceYes: 'हाँ, पक्का।',
+      voiceOtp: 'पक्का हो गया। आपका OTP कोड है 5 9 0 9।',
+      playBtn: '▶ आवाज़ सुनें',
+      stopBtn: '■ रोकें',
+      escrowTitle: '₹750 जमा',
+      escrowSub: 'शिफ्ट से पहले एस्क्रो में',
+      ringNote: '1 और पक्का दिन → 90-दिन BOCW प्रमाणपत्र',
+    },
+    telemetry: ['आवाज़ से पक्के काम', 'पक्के दिनों की मजदूरी', 'सत्यापित कार्य-दिवस', 'कल के खुले काम'],
+    faqs: [
+      ['मज़दूर साइट पर कितनी जल्दी पहुँचते हैं?', 'कल काम शाम को ही आवाज़ कॉल से मज़दूर पक्के कर देता है। सुबह 9 बजे OTP से हाज़िरी लगती है और कोई न आए तो 9:30 तक स्टैंडबाय मज़दूर मिल जाता है।'],
+      ['मज़दूरों की पहचान और भरोसा कैसे जांचा जाता है?', 'मुकादम फिजिकल आधार/पैन देखकर केवल सत्यापित चिह्न (id_checked) दर्ज करते हैं — कोई संवेदनशील नंबर डेटाबेस में सेव नहीं होता।'],
+      ['मजदूरी एस्क्रो, 12% सेवा शुल्क और GST बिल कैसे काम करते हैं?', 'ठेकेदार शिफ्ट से पहले मजदूरी + 12% सेवा शुल्क जमा करते हैं (GST केवल शुल्क पर लगता है)। शाम को भुगतान के साथ स्लिप, CSV रजिस्टर और GST बिल बनता है।'],
+      ['क्या बिना स्मार्टफोन या पढ़े-लिखे मज़दूर इसका उपयोग कर सकते हैं?', 'हाँ। 30 भारतीय भाषाओं में सिर्फ़ फ़ोन पर बोलकर पूरा काम बुक होता है — टाइपिंग या पढ़ने की कोई ज़रूरत नहीं।'],
+      ['90-दिन का BOCW प्रमाणपत्र कैसे बनता है?', 'OTP और ठेकेदार दोनों से सत्यापित हर दिन जुड़ता है। 12 महीनों में 90 दिन पूरे होते ही प्रिंट करने योग्य A4 ड्राफ्ट प्रमाणपत्र खुल जाता है।'],
+      ['मुकादम या सर्विस प्रोवाइडर कैसे जुड़ सकते हैं?', 'मुकादम पोर्टल (#app/crew) अभी खोलें, मज़दूर जोड़ें, काम भरें और हर पक्के दिन पर 2% कमीशन कमाएं।'],
+    ],
   },
   bn: {
     brandSub: 'কাল কাম',
@@ -347,7 +409,28 @@ const PACKS: Record<CallPack, DeepPartial<UiDict>> = {
     },
     trades: { mistri: 'রাজমিস্ত্রি', electrician: 'ইলেকট্রিশিয়ান', painter: 'রংমিস্ত্রি', plumber: 'প্লাম্বার', carpenter: 'ছুতোর মিস্ত্রি', loading: 'লোডিং কর্মী', welder: 'ওয়েল্ডার', helper: 'হেল্পার ও মজুর' },
     bookCrew: 'বুক করুন →',
-    app: { tabCall: 'কর্মী কল', tabContractor: 'ঠিকাদার', tabCrew: 'মুকাদ্দম', tabRecord: 'রেকর্ড', adminBtn: 'অ্যাডমিন', backBtn: 'ফিরুন', demoHeading: 'দুই দিক, লাইভ', demoReset: 'রিসেট', workerPhoneLabel: 'কর্মীর ফোন', contractorLabel: 'ঠিকাদার', recordLabel: 'যাচাইকৃত রেকর্ড', certBack: 'রেকর্ডে ফিরুন', certPrint: 'প্রিন্ট / PDF' },
+    app: { tabCall: 'কর্মী কল', tabContractor: 'ঠিকাদার', tabCrew: 'মুকাদ্দম', tabRecord: 'রেকর্ড', adminBtn: 'অ্যাডমিন', backBtn: 'ফিরুন', demoHeading: 'দুই দিক, লাইভ', demoReset: 'রিসেট', demoResetMsg: 'ডেমো রিসেট হয়েছে: রমেশ আবার ৮৯ দিনে ফিরেছে।', workerPhoneLabel: 'কর্মীর ফোন', contractorLabel: 'ঠিকাদার', recordLabel: 'যাচাইকৃত রেকর্ড', certBack: 'রেকর্ডে ফিরুন', certPrint: 'প্রিন্ট / PDF', contractorHeading: 'ভয়েসে কাজের চাহিদা দিন', crewHeading: 'মুকাদ্দম পোর্টাল', recordDaysLeft: 'দিন বাকি ৯০-দিনের সার্টিফিকেটের জন্য', recordReady: '৯০ দিন পূর্ণ! সার্টিফিকেট প্রস্তুত', adminHeading: 'অ্যাডমিন ও অপারেশনস' },
+    showcase: {
+      siteOtpBadge: 'সাইট ওটিপি যাচাই',
+      voiceActive: 'ভয়েস কল চালু (টাইপিং ছাড়াই)',
+      voiceOffer: 'কাল সকাল ৯টায়, Sharma Builders, Block C। দিনে ₹৭৫০। টাকা আগে থেকেই জমা আছে। পাকা করব?',
+      voiceYes: 'হ্যাঁ, পাকা।',
+      voiceOtp: 'পাকা হয়ে গেল। আপনার ওটিপি কোড 5 9 0 9।',
+      playBtn: '▶ ভয়েস শুনুন',
+      stopBtn: '■ থামান',
+      escrowTitle: '₹৭৫০ জমা',
+      escrowSub: 'কাজের আগে এসক্রোতে',
+      ringNote: 'আর ১টি যাচাইকৃত দিন → ৯০-দিনের BOCW সার্টিফিকেট',
+    },
+    telemetry: ['ভয়েসে পাকা কাজ', 'যাচাইকৃত দিনের মজুরি', 'যাচাইকৃত কর্মদিবস', 'কালকের খোলা কাজ'],
+    faqs: [
+      ['কর্মীরা কত দ্রুত সাইটে পৌঁছান?', 'কাল কাম আগের সন্ধ্যায় ভয়েস কলের মাধ্যমে কর্মী পাকা করে। সকাল ৯টায় ওটিপি দিয়ে হাজিরা হয় এবং কেউ না এলে ৯:৩০-এর মধ্যে বদলি কর্মী পাওয়া যায়।'],
+      ['গোপনীয়তা বজায় রেখে কর্মী যাচাই কীভাবে হয়?', 'মুকাদ্দম শারীরিক আধার/প্যান দেখে শুধু যাচাই টিক দেন — কোনো সংবেদনশীল আইডি নম্বর ডাটাবেসে রাখা হয় না।'],
+      ['এসক্রো পেমেন্ট, ১২% ফি ও জিএসটি বিল কীভাবে কাজ করে?', 'কাজের আগে মজুরি + ১২% ফি জমা রাখা হয় (জিএসটি শুধু ফি-এর ওপর)। সন্ধ্যায় মজুরি ছাড়া হলে স্লিপ, সিএসভি ও বিল তৈরি হয়।'],
+      ['স্মার্টফোন বা পড়াশোনা না জানলেও কি ব্যবহার করা যাবে?', 'হ্যাঁ। ৩০টি ভারতীয় ভাষায় শুধু ফোনে কথা বলেই পুরো কাজ বুক করা যায়।'],
+      ['৯০-দিনের BOCW সার্টিফিকেট কীভাবে তৈরি হয়?', 'ওটিপি এবং ঠিকাদার উভয় দ্বারা যাচাইকৃত প্রতিটি দিন যোগ হয় এবং ৯০ দিনে প্রিন্টযোগ্য এ৪ সার্টিফিকেট খুলে যায়।'],
+      ['মুকাদ্দম বা সার্ভিস প্রোভাইডার কীভাবে যোগ দেবেন?', 'এখনই মুকাদ্দম পোর্টাল (#app/crew) খুলুন, কর্মী যোগ করুন এবং প্রতিটি পেইড দিনে ২% কমিশন আয় করুন।'],
+    ],
   },
   mr: {
     brandSub: 'कल काम',
@@ -394,7 +477,28 @@ const PACKS: Record<CallPack, DeepPartial<UiDict>> = {
     },
     trades: { mistri: 'गवंडी व प्लास्टर', electrician: 'वीजतंत्री', painter: 'रंगारी', plumber: 'प्लंबर', carpenter: 'सुतार', loading: 'हमाल / लोडिंग', welder: 'वेल्डर', helper: 'हेल्पर व बेलदार' },
     bookCrew: 'बुक करा →',
-    app: { tabCall: 'कामगार कॉल', tabContractor: 'कंत्राटदार', tabCrew: 'मुकादम', tabRecord: 'रेकॉर्ड', adminBtn: 'ॲडमिन', backBtn: 'मागे', demoHeading: 'दोन्ही बाजू, लाइव्ह', demoReset: 'रीसेट करा', workerPhoneLabel: 'कामगाराचा फोन', contractorLabel: 'कंत्राटदार', recordLabel: 'पक्के रेकॉर्ड', certBack: 'रेकॉर्डवर जा', certPrint: 'प्रिंट / PDF' },
+    app: { tabCall: 'कामगार कॉल', tabContractor: 'कंत्राटदार', tabCrew: 'मुकादम', tabRecord: 'रेकॉर्ड', adminBtn: 'ॲडमिन', backBtn: 'मागे', demoHeading: 'दोन्ही बाजू, लाइव्ह', demoReset: 'रीसेट करा', demoResetMsg: 'डेमो रीसेट झाला: रमेश पुन्हा 89 दिवसांवर आहे.', workerPhoneLabel: 'कामगाराचा फोन', contractorLabel: 'कंत्राटदार', recordLabel: 'पक्के रेकॉर्ड', certBack: 'रेकॉर्डवर जा', certPrint: 'प्रिंट / PDF', contractorHeading: 'आवाजाने कामाची मागणी नोंदवा', crewHeading: 'मुकादम पोर्टल', recordDaysLeft: 'दिवस बाकी 90-दिवस BOCW प्रमाणपत्रासाठी', recordReady: '90 दिवस पूर्ण! प्रमाणपत्र तयार', adminHeading: 'ऑपरेशन्स व ॲडमिन पॅनेल' },
+    showcase: {
+      siteOtpBadge: 'साइट OTP पडताळणी',
+      voiceActive: 'व्हॉइस कॉल सुरू (टायपिंगशिवाय)',
+      voiceOffer: 'उद्या सकाळी 9 वाजता, Sharma Builders, Block C. ₹750 रोज. पैसे आधीच जमा आहेत. पक्के करू का?',
+      voiceYes: 'हो, पक्के.',
+      voiceOtp: 'पक्के झाले. तुमचा OTP कोड 5 9 0 9 आहे.',
+      playBtn: '▶ आवाज ऐका',
+      stopBtn: '■ थांबवा',
+      escrowTitle: '₹750 जमा',
+      escrowSub: 'शिफ्टपूर्वी एस्क्रोमध्ये',
+      ringNote: '1 अधिक दिवस → 90-दिवस BOCW प्रमाणपत्र',
+    },
+    telemetry: ['व्हॉइसद्वारे पक्के काम', 'तपासलेल्या दिवसांची मजुरी', 'तपासलेले कामाचे दिवस', 'उद्याची खुली कामे'],
+    faqs: [
+      ['कामगार साइटवर किती लवकर पोहोचतात?', 'कल काम आदल्या संध्याकाळीच आवाजाद्वारे कामगार पक्के करते. सकाळी 9 वाजता OTP हजेरी लागते आणि कोणी न आल्यास 9:30 पर्यंत बदली कामगार मिळतो.'],
+      ['गोपनीयता जपून कामगारांची पडताळणी कशी होते?', 'मुकादम आधार/पॅन पाहून फक्त id_checked नोंदवतात — कोणतेही आयडी क्रमांक डेटाबेसमध्ये साठवले जात नाहीत.'],
+      ['एस्क्रो, 12% सेवा शुल्क आणि GST बिल कसे काम करते?', 'शिफ्टपूर्वी मजुरी + 12% शुल्क जमा केले जाते (GST फक्त शुल्कावर). संध्याकाळी स्लिप, CSV रजिस्टर आणि GST बिल मिळते.'],
+      ['स्मार्टफोन किंवा वाचन न येताही कामगार वापरू शकतात का?', 'होय. 30 भारतीय भाषांमध्ये फक्त फोन कॉलवर बोलून संपूर्ण काम बुक होते.'],
+      ['90-दिवसांचे BOCW प्रमाणपत्र कसे तयार होते?', 'OTP आणि कंत्राटदार दोघांनी तपासलेला प्रत्येक दिवस मोजला जातो आणि 90 दिवसांनी A4 प्रमाणपत्र उघडते.'],
+      ['मुकादम किंवा सर्व्हिस प्रोव्हायडर कसे जोडू शकतात?', 'आत्ताच मुकादम पोर्टल (#app/crew) उघडा, कामगार जोडा आणि प्रत्येक पक्क्या दिवसावर 2% कमिशन कमवा.'],
+    ],
   },
   te: {
     brandSub: 'కల్ కామ్',
@@ -441,7 +545,19 @@ const PACKS: Record<CallPack, DeepPartial<UiDict>> = {
     },
     trades: { mistri: 'మేస్త్రీ & ప్లాస్టర్', electrician: 'ఎలక్ట్రీషియన్', painter: 'పెయింటర్', plumber: 'ప్లంబర్', carpenter: 'వడ్రంగి', loading: 'లోడింగ్', welder: 'వెల్డర్', helper: 'హెల్పర్ & కూలీ' },
     bookCrew: 'బుక్ చేయండి →',
-    app: { tabCall: 'కార్మిక కాల్', tabContractor: 'కాంట్రాక్టర్', tabCrew: 'ముకద్దమ్', tabRecord: 'రికార్డు', adminBtn: 'అడ్మిన్', backBtn: 'వెనక్కి', demoHeading: 'రెండు వైపులా, లైవ్', demoReset: 'రీసెట్', workerPhoneLabel: 'కార్మికుని ఫోన్', contractorLabel: 'కాంట్రాక్టర్', recordLabel: 'ధృవీకరించిన రికార్డు', certBack: 'రికార్డుకు వెళ్ళండి', certPrint: 'ప్రింట్ / PDF' },
+    app: { tabCall: 'కార్మిక కాల్', tabContractor: 'కాంట్రాక్టర్', tabCrew: 'ముకద్దమ్', tabRecord: 'రికార్డు', adminBtn: 'అడ్మిన్', backBtn: 'వెనక్కి', demoHeading: 'రెండు వైపులా, లైవ్', demoReset: 'రీసెట్', demoResetMsg: 'డెమో రీసెట్ అయింది: రమేష్ మళ్ళీ 89 రోజుల్లో ఉన్నారు.', workerPhoneLabel: 'కార్మికుని ఫోన్', contractorLabel: 'కాంట్రాక్టర్', recordLabel: 'ధృవీకరించిన రికార్డు', certBack: 'రికార్డుకు వెళ్ళండి', certPrint: 'ప్రింట్ / PDF', contractorHeading: 'మాటలతో పని అవసరాన్ని చెప్పండి', crewHeading: 'ముకద్దమ్ పోర్టల్', recordDaysLeft: 'రోజులు మిగిలాయి 90-రోజుల సర్టిఫికేట్‌కు', recordReady: '90 రోజులు పూర్తయ్యాయి! సర్టిఫికేట్ సిద్ధం', adminHeading: 'అడ్మిన్ & ఆపరేషన్స్ ప్యానెల్' },
+    showcase: {
+      siteOtpBadge: 'సైట్ OTP తనిఖీ',
+      voiceActive: 'వాయిస్ కాల్ యాక్టివ్ (టైపింగ్ లేదు)',
+      voiceOffer: 'రేపు ఉదయం 9 గంటలకు, Sharma Builders, Block C. రోజుకు ₹750. డబ్బు ముందే జమ ఉంది. ఓకేనా?',
+      voiceYes: 'అవును, ఓకే.',
+      voiceOtp: 'ఖాయమైంది. మీ OTP కోడ్ 5 9 0 9.',
+      playBtn: '▶ వాయిస్ వినండి',
+      stopBtn: '■ ఆపు',
+      escrowTitle: '₹750 జమ',
+      escrowSub: 'పనికి ముందు ఎస్క్రో',
+      ringNote: 'మరో 1 రోజు → 90-రోజుల BOCW సర్టిఫికేట్',
+    },
   },
   ta: {
     brandSub: 'கல் காம்',
@@ -488,7 +604,19 @@ const PACKS: Record<CallPack, DeepPartial<UiDict>> = {
     },
     trades: { mistri: 'மேஸ்திரி & கொத்தனார்', electrician: 'எலக்ட்ரீஷியன்', painter: 'பெயிண்டர்', plumber: 'பிளம்பர்', carpenter: 'தச்சர்', loading: 'லோடிங்', welder: 'வெல்டர்', helper: 'உதவியாளர் & கூலி' },
     bookCrew: 'முன்பதிவு →',
-    app: { tabCall: 'அழைப்பு', tabContractor: 'ஒப்பந்ததாரர்', tabCrew: 'முக்கதம்', tabRecord: 'பதிவு', adminBtn: 'நிர்வாகம்', backBtn: 'திரும்பு', demoHeading: 'இரு பக்கமும், நேரலை', demoReset: 'மீட்டமை', workerPhoneLabel: 'தொழிலாளர் தொலைபேசி', contractorLabel: 'ஒப்பந்ததாரர்', recordLabel: 'சரிபார்க்கப்பட்ட பதிவு', certBack: 'பதிவுக்குத் திரும்பு', certPrint: 'அச்சிடு / PDF' },
+    app: { tabCall: 'அழைப்பு', tabContractor: 'ஒப்பந்ததாரர்', tabCrew: 'முக்கதம்', tabRecord: 'பதிவு', adminBtn: 'நிர்வாகம்', backBtn: 'திரும்பு', demoHeading: 'இரு பக்கமும், நேரலை', demoReset: 'மீட்டமை', demoResetMsg: 'டெமோ மீட்டமைக்கப்பட்டது: ரமேஷ் மீண்டும் 89 நாட்களில் உள்ளார்.', workerPhoneLabel: 'தொழிலாளர் தொலைபேசி', contractorLabel: 'ஒப்பந்ததாரர்', recordLabel: 'சரிபார்க்கப்பட்ட பதிவு', certBack: 'பதிவுக்குத் திரும்பு', certPrint: 'அச்சிடு / PDF', contractorHeading: 'குரலில் தேவையைப் பதிவு செய்யவும்', crewHeading: 'முக்கதம் போர்டல்', recordDaysLeft: 'நாட்கள் பாக்கி 90-நாள் சான்றிதழுக்கு', recordReady: '90 நாட்கள் முடிந்தது! சான்றிதழ் தயார்', adminHeading: 'நிர்வாகப் பலகம்' },
+    showcase: {
+      siteOtpBadge: 'தள OTP சரிபார்ப்பு',
+      voiceActive: 'குரல் அழைப்பு (டைப்பிங் இல்லை)',
+      voiceOffer: 'நாளை காலை 9 மணி, Sharma Builders, Block C. நாள் ₹750. பணம் முன்பே உள்ளது. உறுதி செய்யவா?',
+      voiceYes: 'ஆம், உறுதி.',
+      voiceOtp: 'உறுதியானது. உங்கள் OTP குறியீடு 5 9 0 9.',
+      playBtn: '▶ குரலைக் கேளுங்கள்',
+      stopBtn: '■ நிறுத்து',
+      escrowTitle: '₹750 வைப்பு',
+      escrowSub: 'வேலைக்கு முன் எஸ்க்ரோ',
+      ringNote: 'மேலும் 1 நாள் → 90-நாள் BOCW சான்றிதழ்',
+    },
   },
   gu: {
     brandSub: 'કલ કામ',
@@ -944,6 +1072,8 @@ function mergeDict(base: UiDict, ...layers: (DeepPartial<UiDict> | undefined)[])
     if (layer.trades) Object.assign(out.trades, layer.trades);
     if (layer.form) Object.assign(out.form, layer.form);
     if (layer.app) Object.assign(out.app, layer.app);
+    if (layer.showcase) Object.assign(out.showcase, layer.showcase);
+    if (layer.telemetry) out.telemetry = layer.telemetry as [string, string, string, string];
     if (layer.services) out.services = layer.services as [string, string, string][];
     if (layer.steps) out.steps = layer.steps as [string, string, string][];
     if (layer.portals) out.portals = layer.portals as [string, string, string][];

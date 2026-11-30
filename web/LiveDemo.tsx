@@ -29,7 +29,7 @@ export function LiveDemo({ worker, contractor, onViewCertificate }: Props) {
     try {
       await api.resetDemo();
       setRound((r) => r + 1);
-      setMsg('Demo reset: Ramesh is back at 89 days with fresh jobs.');
+      setMsg(t.app.demoResetMsg);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Reset failed');
     } finally {

@@ -10,6 +10,7 @@ import type {
   WageSlip,
 } from '../shared/types.ts';
 import { api, isMockMode, type ContractorSummary } from './api.ts';
+import { getUiDict, useSiteLang } from './i18n.ts';
 import {
   createSpeechSession,
   isSpeechRecognitionSupported,
@@ -19,9 +20,22 @@ import {
 interface ContractorProps {
   contractor: ContractorSummary;
   live?: boolean; // poll the crew list, used by the side-by-side live demo
+  initialTrade?: Skill;
   refreshKey?: number;
   onActivity?: () => void;
 }
+
+const TRADE_SAMPLE_NOTES: Record<Skill, string> = {
+  mistri: 'कल सेक्टर 62 में 2 मिस्त्री 800 रुपये',
+  helper: 'कल सेक्टर 63 में 3 हेल्पर 550 रुपये',
+  beldar: 'कल सेक्टर 62 में 3 बेलदार 550 रुपये',
+  painter: 'कल लक्ष्मी नगर में 2 पेंटर 750 रुपये',
+  plumber: 'कल सेक्टर 62 में 2 प्लंबर 800 रुपये',
+  electrician: 'कल सेक्टर 62 में 2 इलेक्ट्रीशियन 800 रुपये',
+  loading: 'कल सेक्टर 63 में 4 लोडिंग 550 रुपये',
+  carpenter: 'कल सेक्टर 62 में 2 बढ़ई 800 रुपये',
+  welder: 'कल सेक्टर 63 में 2 वेल्डर 850 रुपये',
+};
 
 const SAMPLE_VOICE_NOTE = 'कल सेक्टर 62 में 2 मिस्त्री 800 रुपये और 1 हेल्पर 550 रुपये';
 
@@ -46,7 +60,9 @@ const STATUS_BADGE: Record<AssignmentStatus, { hi: string; en: string; cls: stri
   paid: { hi: 'मजदूरी मिली', en: 'Paid', cls: 'chip-ok' },
 };
 
-export function Contractor({ contractor, live = false, refreshKey = 0, onActivity }: ContractorProps) {
+export function Contractor({ contractor, live = false, initialTrade, refreshKey = 0, onActivity }: ContractorProps) {
+  const [siteLang] = useSiteLang();
+  const t = getUiDict(siteLang);
   const speechSupported = isSpeechRecognitionSupported();
   const mock = isMockMode();
 
@@ -111,6 +127,14 @@ export function Contractor({ contractor, live = false, refreshKey = 0, onActivit
   useEffect(() => {
     if (refreshKey > 0) void loadJobs(true);
   }, [refreshKey, loadJobs]);
+
+  useEffect(() => {
+    if (!initialTrade) return;
+    const sample = TRADE_SAMPLE_NOTES[initialTrade];
+    if (!sample) return;
+    setNoteText(sample);
+    void parseRequirementText(sample);
+  }, [initialTrade]);
 
   useEffect(() => {
     return () => {
@@ -283,7 +307,7 @@ export function Contractor({ contractor, live = false, refreshKey = 0, onActivit
       {/* Voice Requirement Input */}
       <section className="card">
         <h1 className="bilingual-stack" style={{ margin: '0 0 12px', fontSize: 22 }}>
-          <span className="hi-main">बोलकर काम की ज़रूरत डालें</span>
+          <span className="hi-main">{t.app.contractorHeading}</span>
           <span className="en-sub">Record Requirement by Voice · {contractor.name}</span>
         </h1>
 

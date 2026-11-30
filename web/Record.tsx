@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { getLangMeta, type CallPack } from '../shared/languages.ts';
 import type { WorkerRecord } from '../shared/types.ts';
 import { api, type WorkerSummary } from './api.ts';
+import { getUiDict, useSiteLang } from './i18n.ts';
 import { speakText } from './speech.ts';
 
 interface RecordProps {
@@ -10,7 +12,26 @@ interface RecordProps {
   refreshKey?: number;
 }
 
+const SPOKEN_SUMMARY: Record<CallPack, (name: string, days: number, left: number, ready: boolean) => string> = {
+  hi: (n, d, l, r) => `${n} जी, पिछले 12 महीनों में आपके ${d} दिन पक्के दर्ज हैं। ${r ? 'आपका 90-दिन प्रमाणपत्र तैयार है।' : `प्रमाणपत्र के लिए ${l} दिन और बाकी हैं।`}`,
+  bn: (n, d, l, r) => `${n}, গত ১২ মাসে আপনার ${d} দিন যাচাই হয়েছে। ${r ? 'আপনার ৯০ দিনের সার্টিফিকেট প্রস্তুত।' : `সার্টিফিকেটের জন্য আরও ${l} দিন বাকি।`}`,
+  en: (n, d, l, r) => `${n}, you have ${d} verified days in the last 12 months. ${r ? 'Your 90-day certificate is ready.' : `${l} more days needed for your certificate.`}`,
+  mr: (n, d, l, r) => `${n} जी, मागील 12 महिन्यांत तुमचे ${d} दिवस पक्के नोंदवले आहेत. ${r ? 'तुमचे 90-दिवस प्रमाणपत्र तयार आहे.' : `प्रमाणपत्रासाठी आणखी ${l} दिवस बाकी आहेत.`}`,
+  te: (n, d, l, r) => `${n} గారు, గత 12 నెలల్లో మీకు ${d} ధృవీకరించిన రోజులు ఉన్నాయి. ${r ? 'మీ 90 రోజుల సర్టిఫికేట్ సిద్ధంగా ఉంది.' : `సర్టిఫికేట్ కోసం మరో ${l} రోజులు మిగిలాయి.`}`,
+  ta: (n, d, l, r) => `${n}, கடந்த 12 மாதங்களில் உங்கள் ${d} நாட்கள் உறுதி செய்யப்பட்டுள்ளன. ${r ? 'உங்கள் 90 நாள் சான்றிதழ் தயார்.' : `சான்றிதழுக்கு இன்னும் ${l} நாட்கள் தேவை.`}`,
+  gu: (n, d, l, r) => `${n} ભાઈ, છેલ્લા 12 મહિનામાં તમારા ${d} દિવસ પાક્કા નોંધાયા છે. ${r ? 'તમારું 90-દિવસ સર્ટિફિકેટ તૈયાર છે.' : `સર્ટિફિકેટ માટે હજુ ${l} દિવસ બાકી છે.`}`,
+  kn: (n, d, l, r) => `${n} ಅವರೇ, ಕಳೆದ 12 ತಿಂಗಳಲ್ಲಿ ನಿಮ್ಮ ${d} ದಿನಗಳು ಖಚಿತವಾಗಿವೆ. ${r ? 'ನಿಮ್ಮ 90 ದಿನದ ಪ್ರಮಾಣಪತ್ರ ಸಿದ್ಧವಾಗಿದೆ.' : `ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಇನ್ನೂ ${l} ದಿನಗಳು ಬಾಕಿ ಇವೆ.`}`,
+  ml: (n, d, l, r) => `${n}, കഴിഞ്ഞ 12 മാസത്തിൽ നിങ്ങളുടെ ${d} ദിവസം ഉറപ്പാക്കിയിട്ടുണ്ട്. ${r ? 'നിങ്ങളുടെ 90 ദിവസത്തെ സർട്ടിഫിക്കറ്റ് തയ്യാറാണ്.' : `സർട്ടിഫിക്കറ്റിനായി ഇനി ${l} ദിവസം കൂടി വേണം.`}`,
+  pa: (n, d, l, r) => `${n} ਜੀ, ਪਿਛਲੇ 12 ਮਹੀਨਿਆਂ ਵਿੱਚ ਤੁਹਾਡੇ ${d} ਦਿਨ ਪੱਕੇ ਦਰਜ ਹਨ। ${r ? 'ਤੁਹਾਡਾ 90-ਦਿਨ ਸਰਟੀਫਿਕੇਟ ਤਿਆਰ ਹੈ।' : `ਸਰਟੀਫਿਕੇਟ ਲਈ ${l} ਦਿਨ ਹੋਰ ਬਾਕੀ ਹਨ।`}`,
+  or: (n, d, l, r) => `${n}, ଗତ 12 ମାସରେ ଆପଣଙ୍କର ${d} ଦିନ ପକ୍କା ହୋଇଛି। ${r ? 'ଆପଣଙ୍କ 90-ଦିନ ସାର୍ଟିଫିକେଟ୍ ପ୍ରସ୍ତୁତ।' : `ସାର୍ଟିଫିକେଟ୍ ପାଇଁ ଆଉ ${l} ଦିନ ବାକି ଅଛି।`}`,
+  ur: (n, d, l, r) => `${n} صاحب، پچھلے 12 مہینوں میں آپ کے ${d} دن پکے درج ہیں۔ ${r ? 'آپ کا 90 دن کا سرٹیفکیٹ تیار ہے۔' : `سرٹیفکیٹ کے لیے مزید ${l} دن باقی ہیں۔`}`,
+  bho: (n, d, l, r) => `${n} जी, पिछला 12 महीना में राउर ${d} दिन पक्का दर्ज बा। ${r ? 'राउर 90 दिन के सर्टिफिकेट तैयार बा।' : `सर्टिफिकेट खातिर अउरी ${l} दिन बाकी बा।`}`,
+  hinglish: (n, d, l, r) => `${n} ji, pichhle 12 mahine mein aapke ${d} din pakke darj hain. ${r ? 'Aapka 90-day certificate taiyar hai.' : `Certificate ke liye ${l} din aur baaki hain.`}`,
+};
+
 export function RecordScreen({ worker, onViewCertificate, live = false, refreshKey = 0 }: RecordProps) {
+  const [siteLang] = useSiteLang();
+  const t = getUiDict(siteLang);
   const [record, setRecord] = useState<WorkerRecord | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
@@ -80,25 +101,14 @@ export function RecordScreen({ worker, onViewCertificate, live = false, refreshK
   const visibleDays = showAllDays ? record.days : record.days.slice(0, 15);
 
   const speakSummary = () => {
-    const text =
-      record.worker.lang === 'bn'
-        ? `${record.worker.name}, গত ১২ মাসে আপনার ${record.verified_days_12m} দিন যাচাই হয়েছে। ${
-            record.certificate_ready
-              ? 'আপনার ৯০ দিনের সার্টিফিকেট প্রস্তুত।'
-              : `সার্টিফিকেটের জন্য আরও ${remaining} দিন বাকি।`
-          }`
-        : record.worker.lang === 'en'
-          ? `${record.worker.name}, you have ${record.verified_days_12m} verified days in the last 12 months. ${
-              record.certificate_ready
-                ? 'Your 90-day certificate is ready.'
-                : `${remaining} more days needed for your certificate.`
-            }`
-          : `${record.worker.name} जी, पिछले 12 महीनों में आपके ${record.verified_days_12m} दिन पक्के दर्ज हैं। ${
-              record.certificate_ready
-                ? 'आपका 90-दिन प्रमाणपत्र तैयार है।'
-                : `प्रमाणपत्र के लिए ${remaining} दिन और बाकी हैं।`
-            }`;
-    speakText(text, record.worker.lang);
+    const pack = getLangMeta(siteLang).pack;
+    const text = SPOKEN_SUMMARY[pack](
+      record.worker.name,
+      record.verified_days_12m,
+      remaining,
+      record.certificate_ready,
+    );
+    speakText(text, siteLang);
   };
 
   return (
@@ -145,13 +155,13 @@ export function RecordScreen({ worker, onViewCertificate, live = false, refreshK
             <div className="bilingual-stack">
               <span className="hi-main" style={{ fontSize: 20 }}>
                 {record.certificate_ready
-                  ? '90 दिन पूरे! प्रमाणपत्र तैयार है'
+                  ? t.app.recordReady
                   : `${remaining} दिन और बाकी`}
               </span>
               <span className="en-sub">
                 {record.certificate_ready
                   ? '90 verified days reached in 12 months'
-                  : `${remaining} more verified day${remaining === 1 ? '' : 's'} to 90-day BOCW eligibility`}
+                  : `${remaining} ${t.app.recordDaysLeft}`}
               </span>
             </div>
 

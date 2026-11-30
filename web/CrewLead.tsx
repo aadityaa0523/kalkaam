@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LANGUAGES } from '../shared/languages.ts';
 import type { CrewLeadSummary, CrewLeadView, FillResponse, Lang, Skill } from '../shared/types.ts';
 import { api } from './api.ts';
+import { getUiDict, useSiteLang } from './i18n.ts';
 
 const SKILLS: { value: Skill; hi: string; en: string }[] = [
   { value: 'mistri', hi: 'मिस्त्री', en: 'Mason' },
@@ -21,6 +22,8 @@ const EMPTY_FORM = { name: '', phone: '', skills: [] as Skill[], min_rate: 600, 
 
 // The mukadam's portal: their crew, open crew requests they can fill, and their commission.
 export function CrewLead() {
+  const [siteLang] = useSiteLang();
+  const t = getUiDict(siteLang);
   const [leads, setLeads] = useState<CrewLeadSummary[]>([]);
   const [leadId, setLeadId] = useState('');
   const [view, setView] = useState<CrewLeadView | null>(null);
@@ -99,7 +102,7 @@ export function CrewLead() {
     <div className="crew-screen">
       <section className="card">
         <div className="bilingual-stack">
-          <span className="hi-main" style={{ fontSize: 22 }}>मुकादम पोर्टल</span>
+          <span className="hi-main" style={{ fontSize: 22 }}>{t.app.crewHeading}</span>
           <span className="en-sub">Crew lead portal: bring your crew, fill requests, earn on every paid day</span>
         </div>
         <label className="picker-label" style={{ marginTop: 12 }}>

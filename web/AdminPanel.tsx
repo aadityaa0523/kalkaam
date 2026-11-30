@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AdminOverview } from '../shared/types.ts';
 import { api } from './api.ts';
+import { getUiDict, useSiteLang } from './i18n.ts';
 
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 
 export function AdminPanel() {
+  const [siteLang] = useSiteLang();
+  const t = getUiDict(siteLang);
   const [data, setData] = useState<AdminOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -52,9 +55,9 @@ export function AdminPanel() {
         <div className="section-head">
           <div className="bilingual-stack">
             <h1 className="hi-main" style={{ margin: 0, fontSize: 22 }}>
-              ऑपरेशंस और एडमिन पैनल
+              {t.app.adminHeading}
             </h1>
-            <span className="en-sub">Admin & Operations Panel · Live Platform Ledger</span>
+            <span className="en-sub">Admin &amp; Operations Panel · Live Platform Ledger</span>
           </div>
           <button type="button" className="btn-secondary btn-compact" onClick={() => void load()} disabled={loading}>
             {loading ? '...' : 'रीफ्रेश · Refresh'}

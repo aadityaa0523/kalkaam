@@ -105,6 +105,29 @@
   cursor: pointer;
 }
 
+.lp-play-voice-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fde047;
+  color: #0a0a0a;
+  border: 1.5px solid #0a0a0a;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.call-lang-mini {
+  min-height: 40px;
+  max-width: 112px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--border-strong);
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .app-lang-select {
   min-height: 36px;
   max-width: 130px;

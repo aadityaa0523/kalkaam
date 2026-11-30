@@ -170,7 +170,7 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
   const [transcript, setTranscript] = useState<string>('');
   const [lastSpokenByUser, setLastSpokenByUser] = useState<string>('');
   const [fallbackText, setFallbackText] = useState<string>('');
-  const [showTextFallback, setShowTextFallback] = useState<boolean>(!speechSupported);
+  const [showTextFallback, setShowTextFallback] = useState<boolean>(false);
   const [speechNotice, setSpeechNotice] = useState<string>('');
   const [error, setError] = useState<string>('');
 
@@ -311,7 +311,6 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
       onError: (_code, msg) => {
         setListening(false);
         setSpeechNotice(msg);
-        setShowTextFallback(true);
       },
       onEnd: () => {
         setListening(false);
@@ -348,43 +347,45 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
 
   return (
     <div className="call-screen">
-      {/* Language switcher (30 Indian languages) */}
-      <div className="card-muted" aria-label="Call language">
-        <div className="lang-row">
-          <div className="bilingual-stack">
-            <span className="hi-main">भाषा चुनें (30 भाषाएँ)</span>
-            <span className="en-sub">Voice Language · {langMeta.bcp47}</span>
+      {/* Full language switcher shown before call starts */}
+      {!inCall && (
+        <div className="card-muted" aria-label="Call language">
+          <div className="lang-row">
+            <div className="bilingual-stack">
+              <span className="hi-main">भाषा चुनें (30 भाषाएँ)</span>
+              <span className="en-sub">Voice Language · {langMeta.bcp47}</span>
+            </div>
+            <div className="lang-chips" role="group" aria-label="Popular languages">
+              {QUICK_LANG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  className={`chip-btn ${lang === opt.code ? 'active' : ''}`}
+                  onClick={() => setLang(opt.code)}
+                  disabled={listening}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="lang-chips" role="group" aria-label="Popular languages">
-            {QUICK_LANG_OPTIONS.map((opt) => (
-              <button
-                key={opt.code}
-                type="button"
-                className={`chip-btn ${lang === opt.code ? 'active' : ''}`}
-                onClick={() => setLang(opt.code)}
-                disabled={listening}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <label className="lang-select-wrap">
+            <select
+              className="input-control lang-select"
+              aria-label="Choose from all 30 Indian languages"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              disabled={listening}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.native} — {l.english} ({l.bcp47})
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <label className="lang-select-wrap">
-          <select
-            className="input-control lang-select"
-            aria-label="Choose from all 30 Indian languages"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Lang)}
-            disabled={listening}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.native} — {l.english} ({l.bcp47})
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      )}
 
       {/* Start Call vs Active Call */}
       {!inCall ? (
@@ -396,7 +397,7 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
           <p className="call-intro">
             बिना टाइप किए सिर्फ बोलकर कल का काम बुक करें।
             <br />
-            <span className="en-sub">Speak in Hindi, Bengali, or English. No typing needed.</span>
+            <span className="en-sub">Speak in {langMeta.english} ({langMeta.native}). No typing needed.</span>
           </p>
           <button
             type="button"
@@ -413,13 +414,26 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
         </div>
       ) : (
         <>
-          {/* Call status header */}
+          {/* Compact Call Status Header with inline language picker */}
           <div className="call-status-bar">
             <div className="bilingual-stack">
               <span className="hi-main">{stateInfo.hi}</span>
-              <span className="en-sub">{stateInfo.en}</span>
+              <span className="en-sub">{stateInfo.en} · {langMeta.native}</span>
             </div>
             <div className="call-status-actions">
+              <select
+                className="call-lang-mini"
+                aria-label="Switch voice language"
+                value={lang}
+                onChange={(e) => setLang(e.target.value as Lang)}
+                disabled={listening}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.native}
+                  </option>
+                ))}
+              </select>
               {agentSay && (
                 <button
                   type="button"
@@ -428,7 +442,7 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
                   aria-label="Replay voice reply"
                 >
                   <SpeakerIcon />
-                  <span>फिर सुनें · Replay</span>
+                  <span>Replay</span>
                 </button>
               )}
               <button
@@ -436,7 +450,7 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
                 className={done ? 'btn-primary btn-compact' : 'btn-danger btn-compact'}
                 onClick={done ? startNewCall : endCall}
               >
-                {done ? 'नई कॉल · New Call' : 'कॉल काटें · End'}
+                {done ? 'New Call' : 'End'}
               </button>
             </div>
           </div>
@@ -534,43 +548,12 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
             </div>
           )}
 
-          {/* Huge Mic Button */}
+          {/* 1-Tap Quick Voice Replies + Mic Button */}
           {!done && (
             <div className="mic-stage">
-              {speechSupported ? (
-                <>
-                  <button
-                    type="button"
-                    className={`mic-huge-btn ${listening ? 'listening' : ''}`}
-                    onClick={toggleMic}
-                    disabled={busy}
-                    aria-pressed={listening}
-                  >
-                    <MicIcon />
-                    <span className="bilingual-center">
-                      <span className="hi-main">
-                        {busy
-                          ? 'जवाब आ रहा है...'
-                          : listening
-                            ? 'सुन रहे हैं... रोकें'
-                            : 'बोलने के लिए दबाएं'}
-                      </span>
-                      <span className="en-sub">
-                        {busy ? 'Sending...' : listening ? 'Listening... Tap to stop' : 'Tap to Speak'}
-                      </span>
-                    </span>
-                  </button>
-                </>
-              ) : (
-                <div className="alert alert-warn">
-                  <div>इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। नीचे बड़ा बॉक्स उपयोग करें।</div>
-                  <div className="en-sub">Speech recognition not supported here. Use quick replies or text box below.</div>
-                </div>
-              )}
-
               {quickReplies.length > 0 && (
                 <div className="quick-replies" role="group" aria-label="Quick voice replies">
-                  <span className="quick-replies-label">बोलने का नमूना · Quick say:</span>
+                  <span className="quick-replies-label">1-टैप जवाब · Quick say:</span>
                   <div className="quick-replies-row">
                     {quickReplies.map((phrase) => (
                       <button
@@ -587,7 +570,31 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
                 </div>
               )}
 
-              {speechSupported && !showTextFallback && (
+              {speechSupported && (
+                <button
+                  type="button"
+                  className={`mic-huge-btn ${listening ? 'listening' : ''}`}
+                  onClick={toggleMic}
+                  disabled={busy}
+                  aria-pressed={listening}
+                >
+                  <MicIcon />
+                  <span className="bilingual-center">
+                    <span className="hi-main">
+                      {busy
+                        ? 'जवाब आ रहा है...'
+                        : listening
+                          ? 'सुन रहे हैं... रोकें'
+                          : 'बोलने के लिए दबाएं'}
+                    </span>
+                    <span className="en-sub">
+                      {busy ? 'Sending...' : listening ? 'Listening... Tap to stop' : 'Tap to Speak'}
+                    </span>
+                  </span>
+                </button>
+              )}
+
+              {!showTextFallback && (
                 <button
                   type="button"
                   className="text-toggle-link"

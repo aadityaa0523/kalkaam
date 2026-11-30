@@ -3,7 +3,7 @@ import './landing.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getLangMeta, isSupportedLang, LANGUAGES } from '../shared/languages.ts';
-import type { Lang } from '../shared/types.ts';
+import type { Lang, Skill } from '../shared/types.ts';
 import { AdminPanel } from './AdminPanel.tsx';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
 import { Certificate } from './Certificate.tsx';
@@ -62,12 +62,22 @@ const langFromHash = (h: string): Lang | undefined => {
   return isSupportedLang(code) ? code : undefined;
 };
 
+const VALID_TRADES: Skill[] = ['mistri', 'helper', 'beldar', 'painter', 'plumber', 'electrician', 'loading', 'carpenter', 'welder'];
+
+const tradeFromHash = (h: string): Skill | undefined => {
+  const idx = h.indexOf('?');
+  if (idx < 0) return undefined;
+  const tr = new URLSearchParams(h.slice(idx + 1)).get('trade');
+  return VALID_TRADES.includes(tr as Skill) ? (tr as Skill) : undefined;
+};
+
 function App() {
   const [siteLang, setSiteLang] = useSiteLang();
   const t = getUiDict(siteLang);
   const [route, setRoute] = useState<Route>(routeOf(window.location.hash));
   const [tab, setTab] = useState<Tab>(() => tabFromHash(window.location.hash) ?? 'call');
   const [hashLang, setHashLang] = useState<Lang | undefined>(() => langFromHash(window.location.hash));
+  const [hashTrade, setHashTrade] = useState<Skill | undefined>(() => tradeFromHash(window.location.hash));
   const [showDemoControls, setShowDemoControls] = useState(false);
 
   useEffect(() => {
@@ -77,6 +87,7 @@ function App() {
       const nextTab = tabFromHash(h);
       if (nextTab) setTab(nextTab);
       setHashLang(langFromHash(h));
+      setHashTrade(tradeFromHash(h));
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', onHash);
@@ -254,7 +265,7 @@ function App() {
 
         {tab === 'call' && <WorkerCall worker={currentWorker} initialLang={hashLang ?? siteLang} />}
 
-        {tab === 'contractor' && <Contractor contractor={currentContractor} />}
+        {tab === 'contractor' && <Contractor contractor={currentContractor} initialTrade={hashTrade} />}
 
         {tab === 'crew' && <CrewLead />}
 
