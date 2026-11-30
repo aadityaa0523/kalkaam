@@ -106,7 +106,14 @@ Everything goes through the endpoints and types in `shared/types.ts`. Summary:
 - [x] Phase 0 skeleton + contract (Claude)
 - [x] Server steps 1–5 (Claude): parser, matching, call flow, contractor jobs, work record + certificate. All endpoints in `shared/types.ts` are live on `claude/server`, with 24 tests passing
 - [x] Server step 6 (Claude): real phone line via **Twilio** (switched from Exotel: Twilio's speech step does the recognition, and the team already used Twilio in Ruko). Routes: `POST /twilio/voice`, `POST /twilio/turn` (Twilio only), and `POST /api/phone/call-me` `{ to, pin, worker_phone? }` → `{ ok, call_sid }`. The web app may add a "Call my phone" box that uses this. 29 tests passing
-- [ ] Web steps 1–6 (Antigravity)
+- [x] Web steps 1–6 (Antigravity)
+  - [x] 1. App shell + demo picker (`web/main.tsx`, `web/api.ts`, `web/styles.css`, `web/index.html`)
+  - [x] 2. `web/speech.ts`
+  - [x] 3. `web/WorkerCall.tsx`
+  - [x] 4. `web/Contractor.tsx`
+  - [x] 5. `web/Record.tsx`
+  - [x] 6. `web/Certificate.tsx`
+- [x] Merged into `main` (Claude): mock mode off by default
 
 ## Requests
 _(Write requests for the other side here, with the date.)_

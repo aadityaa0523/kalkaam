@@ -1,0 +1,553 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  AssignmentStatus,
+  CompleteResponse,
+  Job,
+  JobDraft,
+  Skill,
+  WageSlip,
+} from '../shared/types.ts';
+import { api, isMockMode, type ContractorSummary } from './api.ts';
+import {
+  createSpeechSession,
+  isSpeechRecognitionSupported,
+  type SpeechController,
+} from './speech.ts';
+
+interface ContractorProps {
+  contractor: ContractorSummary;
+}
+
+const SKILLS: { value: Skill; hi: string; en: string }[] = [
+  { value: 'mistri', hi: 'मिस्त्री', en: 'Mason' },
+  { value: 'helper', hi: 'हेल्पर', en: 'Helper' },
+  { value: 'beldar', hi: 'बेलदार', en: 'Beldar' },
+  { value: 'painter', hi: 'पेंटर', en: 'Painter' },
+  { value: 'plumber', hi: 'प्लंबर', en: 'Plumber' },
+  { value: 'electrician', hi: 'इलेक्ट्रीशियन', en: 'Electrician' },
+  { value: 'loading', hi: 'लोडिंग', en: 'Loading' },
+];
+
+const STATUS_BADGE: Record<AssignmentStatus, { hi: string; en: string; cls: string }> = {
+  offered: { hi: 'प्रस्ताव भेजा', en: 'Offered', cls: 'chip-warn' },
+  accepted: { hi: 'मंज़ूर', en: 'Accepted', cls: 'chip-info' },
+  declined: { hi: 'मना किया', en: 'Declined', cls: 'chip-err' },
+  checked_in: { hi: 'चेक-इन हुआ', en: 'Checked In', cls: 'chip-ok' },
+  done: { hi: 'काम पूरा', en: 'Done', cls: 'chip-ok' },
+  paid: { hi: 'मजदूरी मिली', en: 'Paid', cls: 'chip-ok' },
+};
+
+export function Contractor({ contractor }: ContractorProps) {
+  const speechSupported = isSpeechRecognitionSupported();
+  const mock = isMockMode();
+
+  const [noteText, setNoteText] = useState<string>('');
+  const [listening, setListening] = useState<boolean>(false);
+  const [parsing, setParsing] = useState<boolean>(false);
+  const [posting, setPosting] = useState<boolean>(false);
+  const [drafts, setDrafts] = useState<JobDraft[]>([]);
+  const [unclear, setUnclear] = useState<string[]>([]);
+  const [postBanner, setPostBanner] = useState<string>('');
+
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState<boolean>(true);
+  const [otpInputs, setOtpInputs] = useState<Record<string, string>>({});
+  const [hoursInputs, setHoursInputs] = useState<Record<string, number>>({});
+  const [checkinBusyId, setCheckinBusyId] = useState<string | null>(null);
+  const [completeBusyId, setCompleteBusyId] = useState<string | null>(null);
+  const [slipsByJob, setSlipsByJob] = useState<Record<string, CompleteResponse>>({});
+  const [error, setError] = useState<string>('');
+
+  const speechRef = useRef<SpeechController | null>(null);
+
+  const loadJobs = useCallback(async () => {
+    setLoadingJobs(true);
+    try {
+      const list = await api.listContractorJobs(contractor.id);
+      setJobs(list);
+      setHoursInputs((prev) => {
+        const next = { ...prev };
+        for (const j of list) {
+          for (const a of j.assignments) {
+            if (next[a.id] === undefined) next[a.id] = 8;
+          }
+        }
+        return next;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'काम लोड नहीं हो सके / Could not load jobs');
+    } finally {
+      setLoadingJobs(false);
+    }
+  }, [contractor.id]);
+
+  useEffect(() => {
+    setError('');
+    setPostBanner('');
+    setSlipsByJob({});
+    void loadJobs();
+  }, [contractor.id, loadJobs]);
+
+  useEffect(() => {
+    return () => {
+      speechRef.current?.abort();
+    };
+  }, []);
+
+  const parseRequirementText = async (textToParse: string) => {
+    const clean = textToParse.trim();
+    if (!clean) return;
+    setParsing(true);
+    setError('');
+    setPostBanner('');
+    try {
+      const res = await api.parseJobs(clean);
+      setDrafts(res.jobs);
+      setUnclear(res.unclear);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'पार्स करने में त्रुटि / Could not parse requirement');
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  const toggleVoiceNote = () => {
+    if (listening) {
+      speechRef.current?.stop();
+      return;
+    }
+    setError('');
+    const controller = createSpeechSession({
+      lang: 'hi',
+      continuous: false,
+      onStart: () => setListening(true),
+      onInterim: (live) => setNoteText(live),
+      onFinal: (finalText) => {
+        setListening(false);
+        setNoteText(finalText);
+        void parseRequirementText(finalText);
+      },
+      onError: (_code, msg) => {
+        setListening(false);
+        setError(msg);
+      },
+      onEnd: () => setListening(false),
+    });
+    speechRef.current = controller;
+    controller.start();
+  };
+
+  const updateDraft = (index: number, patch: Partial<JobDraft>) => {
+    setDrafts((prev) => prev.map((d, i) => (i === index ? { ...d, ...patch } : d)));
+  };
+
+  const removeDraft = (index: number) => {
+    setDrafts((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const totalDraftCost = drafts.reduce((sum, d) => sum + d.count * d.rate, 0);
+
+  const handlePostJobs = async () => {
+    if (!drafts.length || posting) return;
+    setPosting(true);
+    setError('');
+    try {
+      const res = await api.createJobs(contractor.id, drafts);
+      setDrafts([]);
+      setUnclear([]);
+      setNoteText('');
+      setPostBanner(
+        `${res.jobs.length} काम पोस्ट हो गए और ₹${res.held_amount} मजदूरी जमा (होल्ड) हो गई। / Posted ${res.jobs.length} job(s), ₹${res.held_amount} wages held.`,
+      );
+      await loadJobs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'काम पोस्ट नहीं हो सका / Failed to post jobs');
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const handleCheckin = async (assignmentId: string) => {
+    const otp = (otpInputs[assignmentId] ?? '').trim();
+    if (!otp) {
+      setError('कृपया मज़दूर का OTP डालें / Please enter worker OTP');
+      return;
+    }
+    setCheckinBusyId(assignmentId);
+    setError('');
+    try {
+      await api.checkinAssignment(assignmentId, otp);
+      setOtpInputs((prev) => ({ ...prev, [assignmentId]: '' }));
+      await loadJobs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'OTP जांच विफल / Check-in failed');
+    } finally {
+      setCheckinBusyId(null);
+    }
+  };
+
+  const handleCompleteJob = async (job: Job) => {
+    const eligible = job.assignments.filter((a) => a.status !== 'declined');
+    const attendance = eligible.map((a) => ({
+      assignment_id: a.id,
+      hours: Number(hoursInputs[a.id] ?? 8),
+    }));
+    setCompleteBusyId(job.id);
+    setError('');
+    try {
+      const res = await api.completeJob(job.id, attendance);
+      setSlipsByJob((prev) => ({ ...prev, [job.id]: res }));
+      await loadJobs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'मजदूरी जारी नहीं हो सकी / Wage release failed');
+    } finally {
+      setCompleteBusyId(null);
+    }
+  };
+
+  return (
+    <div className="contractor-screen">
+      {/* Voice Requirement Input */}
+      <section className="card">
+        <h1 className="bilingual-stack" style={{ margin: '0 0 12px', fontSize: 22 }}>
+          <span className="hi-main">बोलकर काम की ज़रूरत डालें</span>
+          <span className="en-sub">Record Requirement by Voice · {contractor.name}</span>
+        </h1>
+
+        {speechSupported && (
+          <button
+            type="button"
+            className={`btn-block ${listening ? 'btn-danger' : 'btn-primary'}`}
+            onClick={toggleVoiceNote}
+            disabled={parsing}
+          >
+            <span className="bilingual-center">
+              <span className="hi-main">
+                {listening ? 'सुन रहे हैं... रोकने के लिए दबाएं' : 'माइक दबाकर ज़रूरत बोलें'}
+              </span>
+              <span className="en-sub">
+                {listening
+                  ? 'Listening... Tap to stop'
+                  : 'e.g. "Kal Sector 62 mein 2 mistri 800 rupaye"'}
+              </span>
+            </span>
+          </button>
+        )}
+
+        <div className="field-block" style={{ marginTop: 12 }}>
+          <label className="bilingual-stack" htmlFor="contractor-note">
+            <span className="hi-main">ज़रूरत लिखें या सुधारें</span>
+            <span className="en-sub">Voice note transcript / text fallback</span>
+          </label>
+          <textarea
+            id="contractor-note"
+            className="fallback-textarea"
+            rows={3}
+            value={noteText}
+            onChange={(e) => setNoteText(e.target.value)}
+            placeholder="जैसे: कल सेक्टर 62 में 2 मिस्त्री 800 रुपये रोज़ और 1 हेल्पर 600 रुपये"
+          />
+          <button
+            type="button"
+            className="btn-secondary btn-block"
+            onClick={() => void parseRequirementText(noteText)}
+            disabled={parsing || !noteText.trim()}
+          >
+            <span className="bilingual-center">
+              <span className="hi-main">{parsing ? 'समझ रहे हैं...' : 'काम कार्ड बनाएं'}</span>
+              <span className="en-sub">{parsing ? 'Parsing...' : 'Parse into Job Cards'}</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {error && (
+        <div className="alert alert-err" role="alert">
+          {error}
+        </div>
+      )}
+
+      {postBanner && (
+        <div className="alert alert-ok" role="status">
+          {postBanner}
+        </div>
+      )}
+
+      {/* Parsed Job Drafts */}
+      {drafts.length > 0 && (
+        <section className="card drafts-card" aria-label="Parsed job drafts">
+          <div className="section-head">
+            <div className="bilingual-stack">
+              <span className="hi-main">इन कामों की पुष्टि करें</span>
+              <span className="en-sub">Confirm Parsed Job Cards</span>
+            </div>
+            <span className="held-pill">कुल होल्ड: ₹{totalDraftCost}</span>
+          </div>
+
+          {unclear.length > 0 && (
+            <div className="alert alert-warn" role="status">
+              <div>यह हिस्सा समझ नहीं आया / Unclear parts: {unclear.join(', ')}</div>
+            </div>
+          )}
+
+          <div className="draft-list">
+            {drafts.map((d, idx) => (
+              <div className="draft-item" key={`${d.skill}-${idx}`}>
+                <div className="draft-grid">
+                  <label className="field-block">
+                    <span className="en-sub">काम · Skill</span>
+                    <select
+                      className="input-control"
+                      value={d.skill}
+                      onChange={(e) => updateDraft(idx, { skill: e.target.value as Skill })}
+                    >
+                      {SKILLS.map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.hi} ({s.en})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="field-block">
+                    <span className="en-sub">संख्या · Count</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      className="input-control"
+                      value={d.count}
+                      onChange={(e) =>
+                        updateDraft(idx, { count: Math.max(1, Number(e.target.value) || 1) })
+                      }
+                    />
+                  </label>
+
+                  <label className="field-block">
+                    <span className="en-sub">दैनिक रेट · Rate (₹)</span>
+                    <input
+                      type="number"
+                      min={100}
+                      step={50}
+                      className="input-control"
+                      value={d.rate}
+                      onChange={(e) =>
+                        updateDraft(idx, { rate: Math.max(100, Number(e.target.value) || 100) })
+                      }
+                    />
+                  </label>
+
+                  <label className="field-block">
+                    <span className="en-sub">साइट · Site</span>
+                    <input
+                      type="text"
+                      className="input-control"
+                      value={d.site}
+                      onChange={(e) => updateDraft(idx, { site: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <div className="draft-footer">
+                  <span className="en-sub">
+                    {d.date} · {d.start_time} · चौक: {d.chowk}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-compact"
+                    onClick={() => removeDraft(idx)}
+                  >
+                    हटाएं · Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="btn-success btn-block"
+            onClick={() => void handlePostJobs()}
+            disabled={posting}
+          >
+            <span className="bilingual-center">
+              <span className="hi-main">
+                {posting ? 'पोस्ट हो रहा है...' : `काम पोस्ट करें + ₹${totalDraftCost} मजदूरी होल्ड करें`}
+              </span>
+              <span className="en-sub">
+                {posting ? 'Posting...' : `Post Jobs + Hold ₹${totalDraftCost} Wages`}
+              </span>
+            </span>
+          </button>
+        </section>
+      )}
+
+      {/* Live Crew List */}
+      <section className="card" aria-label="Live crew list">
+        <div className="section-head">
+          <div className="bilingual-stack">
+            <span className="hi-main">लाइव मज़दूर सूची</span>
+            <span className="en-sub">Live Crew, OTP Check-In & Wage Release</span>
+          </div>
+          <button
+            type="button"
+            className="btn-secondary btn-compact"
+            onClick={() => void loadJobs()}
+            disabled={loadingJobs}
+          >
+            रीफ्रेश · Refresh
+          </button>
+        </div>
+
+        {loadingJobs ? (
+          <p>लोड हो रहा है... / Loading crew...</p>
+        ) : jobs.length === 0 ? (
+          <p>अभी कोई सक्रिय काम नहीं है। / No jobs posted for this contractor yet.</p>
+        ) : (
+          <div className="jobs-list">
+            {jobs.map((job) => {
+              const slipsData = slipsByJob[job.id];
+              const isDone = job.status === 'done';
+              const hasActiveCrew = job.assignments.some((a) => a.status !== 'declined');
+
+              return (
+                <article className="job-card" key={job.id}>
+                  <div className="job-card-head">
+                    <div className="bilingual-stack">
+                      <span className="hi-main" style={{ fontSize: 20 }}>
+                        {job.site} · {job.skill} × {job.count}
+                      </span>
+                      <span className="en-sub">
+                        {job.date} ({job.start_time}) · ₹{job.rate}/day · status: {job.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {job.assignments.length === 0 ? (
+                    <p className="en-sub">अभी कोई मज़दूर नहीं जुड़ा। / Waiting for matching workers.</p>
+                  ) : (
+                    <div className="crew-list">
+                      {job.assignments.map((asg) => {
+                        const badge = STATUS_BADGE[asg.status];
+                        const canCheckin = asg.status === 'accepted' || asg.status === 'offered';
+                        const canEnterHours = !isDone && asg.status !== 'declined';
+
+                        return (
+                          <div className="crew-row" key={asg.id}>
+                            <div className="crew-top">
+                              <div className="bilingual-stack">
+                                <span className="hi-main">{asg.worker_name}</span>
+                                <span className="en-sub">
+                                  उपस्थिति स्कोर: {Math.round(asg.worker_showup_rate * 100)}% show-up
+                                </span>
+                              </div>
+                              <span className={`status-chip ${badge.cls}`}>
+                                {badge.hi} · {badge.en}
+                              </span>
+                            </div>
+
+                            {canCheckin && !isDone && (
+                              <div className="checkin-row">
+                                <input
+                                  type="text"
+                                  inputMode="numeric"
+                                  maxLength={6}
+                                  className="input-control otp-input"
+                                  placeholder={mock ? 'OTP (4829)' : 'OTP डालें'}
+                                  aria-label={`OTP for ${asg.worker_name}`}
+                                  value={otpInputs[asg.id] ?? ''}
+                                  onChange={(e) =>
+                                    setOtpInputs((prev) => ({ ...prev, [asg.id]: e.target.value }))
+                                  }
+                                />
+                                <button
+                                  type="button"
+                                  className="btn-primary btn-compact"
+                                  onClick={() => void handleCheckin(asg.id)}
+                                  disabled={checkinBusyId === asg.id}
+                                >
+                                  {checkinBusyId === asg.id ? '...' : 'OTP चेक-इन · Check In'}
+                                </button>
+                              </div>
+                            )}
+
+                            {canEnterHours && (
+                              <div className="hours-row">
+                                <label className="hours-label" htmlFor={`hrs-${asg.id}`}>
+                                  <span>हाज़िरी घंटे · Hours:</span>
+                                </label>
+                                <input
+                                  id={`hrs-${asg.id}`}
+                                  type="number"
+                                  min={0}
+                                  max={16}
+                                  step={1}
+                                  className="input-control hours-input"
+                                  value={hoursInputs[asg.id] ?? 8}
+                                  onChange={(e) =>
+                                    setHoursInputs((prev) => ({
+                                      ...prev,
+                                      [asg.id]: Math.max(0, Math.min(16, Number(e.target.value) || 0)),
+                                    }))
+                                  }
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {!isDone && hasActiveCrew && (
+                    <button
+                      type="button"
+                      className="btn-success btn-block"
+                      onClick={() => void handleCompleteJob(job)}
+                      disabled={completeBusyId === job.id}
+                    >
+                      <span className="bilingual-center">
+                        <span className="hi-main">
+                          {completeBusyId === job.id ? 'मजदूरी भेज रहे हैं...' : 'मजदूरी जारी करें'}
+                        </span>
+                        <span className="en-sub">
+                          {completeBusyId === job.id ? 'Releasing...' : 'Release Wages & Generate Slips'}
+                        </span>
+                      </span>
+                    </button>
+                  )}
+
+                  {slipsData && <WageSlipsList data={slipsData} />}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function WageSlipsList({ data }: { data: CompleteResponse }) {
+  return (
+    <div className="slips-box" aria-label="Wage slips">
+      <div className="alert alert-ok" style={{ marginBottom: 10 }}>
+        <div>कुल जारी मजदूरी: ₹{data.released_total}</div>
+        <div className="en-sub">Released Total: ₹{data.released_total}</div>
+      </div>
+      <div className="slips-list">
+        {data.slips.map((slip: WageSlip) => (
+          <div className="slip-card" key={slip.slip_no}>
+            <div className="slip-top">
+              <strong>{slip.worker_name}</strong>
+              <span className="slip-amount">₹{slip.wage}</span>
+            </div>
+            <div className="en-sub">
+              स्लिप #{slip.slip_no} · {slip.date} · {slip.hours} घंटे / hrs
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

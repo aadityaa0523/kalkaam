@@ -1,0 +1,474 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CallState, CallTurnResponse, JobOffer, Lang } from '../shared/types.ts';
+import { api, type WorkerSummary } from './api.ts';
+import {
+  createSpeechSession,
+  isSpeechRecognitionSupported,
+  speakText,
+  stopSpeaking,
+  type SpeechController,
+} from './speech.ts';
+
+interface WorkerCallProps {
+  worker: WorkerSummary;
+}
+
+const STATE_LABELS: Record<CallState, { hi: string; en: string }> = {
+  greet: { hi: 'नमस्ते / शुरुआत', en: 'Greeting' },
+  ask_profile: { hi: 'काम और रेट पूछ रहे हैं', en: 'Asking skill & rate' },
+  confirm_profile: { hi: 'जानकारी पक्की कर रहे हैं', en: 'Confirming details' },
+  offer: { hi: 'काम का प्रस्ताव', en: 'Job offer' },
+  confirmed: { hi: 'काम पक्का · OTP तैयार', en: 'Confirmed · OTP ready' },
+  checkin: { hi: 'शाम की हाज़िरी', en: 'Evening check-in' },
+  paid_check: { hi: 'मजदूरी की जांच', en: 'Payment check' },
+  end: { hi: 'कॉल समाप्त', en: 'Call ended' },
+};
+
+const LANG_OPTIONS: { code: Lang; label: string }[] = [
+  { code: 'hi', label: 'हिन्दी' },
+  { code: 'bn', label: 'বাংলা' },
+  { code: 'en', label: 'English' },
+];
+
+export function WorkerCall({ worker }: WorkerCallProps) {
+  const speechSupported = isSpeechRecognitionSupported();
+  const [lang, setLang] = useState<Lang>(worker.lang);
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined);
+  const [callState, setCallState] = useState<CallState>('greet');
+  const [agentSay, setAgentSay] = useState<string>('');
+  const [offer, setOffer] = useState<JobOffer | null>(null);
+  const [otp, setOtp] = useState<string | null>(null);
+  const [done, setDone] = useState<boolean>(false);
+  const [lastTurn, setLastTurn] = useState<CallTurnResponse | null>(null);
+
+  const [inCall, setInCall] = useState<boolean>(false);
+  const [busy, setBusy] = useState<boolean>(false);
+  const [listening, setListening] = useState<boolean>(false);
+  const [speaking, setSpeaking] = useState<boolean>(false);
+  const [transcript, setTranscript] = useState<string>('');
+  const [lastSpokenByUser, setLastSpokenByUser] = useState<string>('');
+  const [fallbackText, setFallbackText] = useState<string>('');
+  const [showTextFallback, setShowTextFallback] = useState<boolean>(!speechSupported);
+  const [error, setError] = useState<string>('');
+
+  const speechRef = useRef<SpeechController | null>(null);
+  const cancelSpeakRef = useRef<(() => void) | null>(null);
+  const sessionIdRef = useRef<string | undefined>(undefined);
+  const langRef = useRef<Lang>(lang);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
+  const cleanupAudio = useCallback(() => {
+    speechRef.current?.abort();
+    speechRef.current = null;
+    cancelSpeakRef.current?.();
+    cancelSpeakRef.current = null;
+    stopSpeaking();
+    setListening(false);
+    setSpeaking(false);
+  }, []);
+
+  // Reset call when demo worker changes
+  useEffect(() => {
+    cleanupAudio();
+    setLang(worker.lang);
+    setSessionId(undefined);
+    sessionIdRef.current = undefined;
+    setCallState('greet');
+    setAgentSay('');
+    setOffer(null);
+    setOtp(null);
+    setDone(false);
+    setLastTurn(null);
+    setInCall(false);
+    setTranscript('');
+    setLastSpokenByUser('');
+    setFallbackText('');
+    setError('');
+  }, [worker.id, worker.lang, cleanupAudio]);
+
+  useEffect(() => cleanupAudio, [cleanupAudio]);
+
+  const playReply = useCallback((text: string, replyLang: Lang) => {
+    cancelSpeakRef.current?.();
+    setSpeaking(true);
+    cancelSpeakRef.current = speakText(text, replyLang, {
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+    });
+  }, []);
+
+  const sendTurn = useCallback(
+    async (text: string, forcedSessionId?: string) => {
+      setBusy(true);
+      setError('');
+      try {
+        const res = await api.callTurn({
+          session_id: forcedSessionId ?? sessionIdRef.current,
+          worker_phone: worker.phone,
+          text,
+          lang: langRef.current,
+        });
+        setSessionId(res.session_id);
+        sessionIdRef.current = res.session_id;
+        setCallState(res.state);
+        setAgentSay(res.say);
+        setDone(res.done);
+        setLastTurn(res);
+        if (res.offer) setOffer(res.offer);
+        if (res.otp) setOtp(res.otp);
+        setInCall(true);
+        playReply(res.say, res.lang);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'कॉल में त्रुटि आई / Call request failed');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [worker.phone, playReply],
+  );
+
+  const startNewCall = () => {
+    cleanupAudio();
+    setSessionId(undefined);
+    sessionIdRef.current = undefined;
+    setOffer(null);
+    setOtp(null);
+    setDone(false);
+    setLastTurn(null);
+    setTranscript('');
+    setLastSpokenByUser('');
+    void sendTurn('', undefined);
+  };
+
+  const endCall = () => {
+    cleanupAudio();
+    setInCall(false);
+    setDone(true);
+  };
+
+  const toggleMic = () => {
+    if (busy) return;
+    if (listening) {
+      speechRef.current?.stop();
+      return;
+    }
+
+    stopSpeaking();
+    setSpeaking(false);
+    setError('');
+    setTranscript('');
+
+    const controller = createSpeechSession({
+      lang: langRef.current,
+      continuous: false,
+      onStart: () => setListening(true),
+      onInterim: (live) => setTranscript(live),
+      onFinal: (finalText) => {
+        setListening(false);
+        setTranscript(finalText);
+        setLastSpokenByUser(finalText);
+        void sendTurn(finalText);
+      },
+      onError: (code, msg) => {
+        setListening(false);
+        setError(msg);
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'unsupported') {
+          setShowTextFallback(true);
+        }
+      },
+      onEnd: () => {
+        setListening(false);
+      },
+    });
+
+    speechRef.current = controller;
+    controller.start();
+  };
+
+  const handleFallbackSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = fallbackText.trim();
+    if (!clean || busy) return;
+    setLastSpokenByUser(clean);
+    setTranscript(clean);
+    setFallbackText('');
+    void sendTurn(clean);
+  };
+
+  const stateInfo = STATE_LABELS[callState];
+
+  return (
+    <div className="call-screen">
+      {/* Language switcher */}
+      <div className="card-muted" aria-label="Call language">
+        <div className="lang-row">
+          <div className="bilingual-stack">
+            <span className="hi-main">भाषा चुनें</span>
+            <span className="en-sub">Voice Language</span>
+          </div>
+          <div className="lang-chips" role="group" aria-label="Language options">
+            {LANG_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                className={`chip-btn ${lang === opt.code ? 'active' : ''}`}
+                onClick={() => setLang(opt.code)}
+                disabled={listening}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Start Call vs Active Call */}
+      {!inCall ? (
+        <div className="card call-start-card">
+          <h1 className="bilingual-center" style={{ margin: 0, fontSize: 24 }}>
+            <span className="hi-main">कल के काम के लिए कॉल करें</span>
+            <span className="en-sub">Voice Job Call · {worker.name}</span>
+          </h1>
+          <p className="call-intro">
+            बिना टाइप किए सिर्फ बोलकर कल का काम बुक करें।
+            <br />
+            <span className="en-sub">Speak in Hindi, Bengali, or English. No typing needed.</span>
+          </p>
+          <button
+            type="button"
+            className="btn-success btn-block call-start-btn"
+            onClick={startNewCall}
+            disabled={busy}
+          >
+            <PhoneIcon />
+            <span className="bilingual-center">
+              <span className="hi-main">{busy ? 'जुड़ रहे हैं...' : 'कॉल शुरू करें'}</span>
+              <span className="en-sub">{busy ? 'Connecting...' : 'Start Voice Call'}</span>
+            </span>
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Call status header */}
+          <div className="call-status-bar">
+            <div className="bilingual-stack">
+              <span className="hi-main">{stateInfo.hi}</span>
+              <span className="en-sub">{stateInfo.en}</span>
+            </div>
+            <div className="call-status-actions">
+              {agentSay && (
+                <button
+                  type="button"
+                  className="btn-secondary btn-compact"
+                  onClick={() => playReply(agentSay, lang)}
+                  aria-label="Replay voice reply"
+                >
+                  <SpeakerIcon />
+                  <span>फिर सुनें · Replay</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={done ? 'btn-primary btn-compact' : 'btn-danger btn-compact'}
+                onClick={done ? startNewCall : endCall}
+              >
+                {done ? 'नई कॉल · New Call' : 'कॉल काटें · End'}
+              </button>
+            </div>
+          </div>
+
+          {/* Agent reply bubble */}
+          <div className="agent-bubble" role="region" aria-live="polite" aria-label="Agent reply">
+            <div className="agent-bubble-head">
+              <span className="hi-main">कल काम आवाज़</span>
+              <span className="en-sub">{speaking ? 'बोल रहे हैं... / Speaking...' : 'Kal Kaam Voice'}</span>
+            </div>
+            <p className="agent-say-text">{agentSay || '...'}</p>
+
+            {lastTurn?.heard && (
+              <div className="heard-chips">
+                {lastTurn.heard.skill && <span className="heard-chip">काम: {lastTurn.heard.skill}</span>}
+                {lastTurn.heard.area && <span className="heard-chip">चौक: {lastTurn.heard.area}</span>}
+                {lastTurn.heard.rate !== null && <span className="heard-chip">रेट: ₹{lastTurn.heard.rate}</span>}
+                {lastTurn.heard.number !== null && (
+                  <span className="heard-chip">संख्या: {lastTurn.heard.number}</span>
+                )}
+                {lastTurn.heard.confidence === 'unsure' && (
+                  <span className="heard-chip heard-unsure">दोबारा बोलें · Unsure</span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Job Offer Card */}
+          {offer && (
+            <section className="card offer-card" aria-label="Job offer">
+              <div className="offer-head">
+                <div className="bilingual-stack">
+                  <span className="hi-main" style={{ fontSize: 21 }}>
+                    {offer.site}
+                  </span>
+                  <span className="en-sub">{offer.chowk_name}</span>
+                </div>
+                <div className="offer-rate">
+                  <span>₹{offer.rate}</span>
+                  <span className="en-sub">/ दिन · day</span>
+                </div>
+              </div>
+
+              <div className="offer-meta">
+                <div>
+                  <strong>तारीख · Date:</strong> {offer.date} ({offer.start_time})
+                </div>
+                <div>
+                  <strong>ठेकेदार · Contractor:</strong> {offer.contractor_name}
+                </div>
+              </div>
+
+              <div className="trust-badges">
+                {offer.wages_held && (
+                  <span className="trust-badge trust-held">₹ मजदूरी जमा है · Wages Held</span>
+                )}
+                <span className="trust-badge trust-score">
+                  समय पर भुगतान: {Math.round(offer.contractor_paid_on_time * 100)}% Paid on Time
+                </span>
+              </div>
+            </section>
+          )}
+
+          {/* Confirmed OTP Card */}
+          {otp && (
+            <section className="card otp-card" aria-label="Confirmed OTP">
+              <div className="bilingual-center">
+                <span className="hi-main">आपका पक्का OTP कोड</span>
+                <span className="en-sub">Show this OTP to contractor at site check-in</span>
+              </div>
+              <div className="otp-digits" aria-label={`OTP ${otp}`}>
+                {otp}
+              </div>
+            </section>
+          )}
+
+          {/* Live transcript */}
+          {(transcript || lastSpokenByUser) && (
+            <div className="transcript-box" aria-live="polite">
+              <div className="en-sub">आपने कहा · You said:</div>
+              <div className="transcript-text">{transcript || lastSpokenByUser}</div>
+            </div>
+          )}
+
+          {error && (
+            <div className="alert alert-err" role="alert">
+              {error}
+            </div>
+          )}
+
+          {/* Huge Mic Button */}
+          {!done && (
+            <div className="mic-stage">
+              {speechSupported ? (
+                <>
+                  <button
+                    type="button"
+                    className={`mic-huge-btn ${listening ? 'listening' : ''}`}
+                    onClick={toggleMic}
+                    disabled={busy}
+                    aria-pressed={listening}
+                  >
+                    <MicIcon />
+                    <span className="bilingual-center">
+                      <span className="hi-main">
+                        {busy
+                          ? 'जवाब आ रहा है...'
+                          : listening
+                            ? 'सुन रहे हैं... रोकें'
+                            : 'बोलने के लिए दबाएं'}
+                      </span>
+                      <span className="en-sub">
+                        {busy ? 'Sending...' : listening ? 'Listening... Tap to stop' : 'Tap to Speak'}
+                      </span>
+                    </span>
+                  </button>
+
+                  {!showTextFallback && (
+                    <button
+                      type="button"
+                      className="text-toggle-link"
+                      onClick={() => setShowTextFallback(true)}
+                    >
+                      माइक काम न करे तो टाइप करें · Type instead
+                    </button>
+                  )}
+                </>
+              ) : (
+                <div className="alert alert-warn">
+                  <div>इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। नीचे बड़ा बॉक्स उपयोग करें।</div>
+                  <div className="en-sub">Speech recognition not supported here. Use the text box below.</div>
+                </div>
+              )}
+
+              {showTextFallback && (
+                <form className="fallback-form" onSubmit={handleFallbackSubmit}>
+                  <label className="bilingual-stack" htmlFor="worker-text-fallback">
+                    <span className="hi-main">बोलने की जगह लिखें</span>
+                    <span className="en-sub">Text fallback (e.g. "मैं मिस्त्री हूँ, सेक्टर 62, 800 रुपये" or "हाँ")</span>
+                  </label>
+                  <textarea
+                    id="worker-text-fallback"
+                    className="fallback-textarea"
+                    rows={3}
+                    value={fallbackText}
+                    onChange={(e) => setFallbackText(e.target.value)}
+                    placeholder="यहाँ लिखें... / Type here..."
+                    disabled={busy}
+                  />
+                  <button type="submit" className="btn-primary btn-block" disabled={busy || !fallbackText.trim()}>
+                    <span className="bilingual-center">
+                      <span className="hi-main">भेजें</span>
+                      <span className="en-sub">Send Reply</span>
+                    </span>
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function MicIcon() {
+  return (
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
+      <line x1="12" y1="19" x2="12" y2="22" />
+      <line x1="8" y1="22" x2="16" y2="22" />
+    </svg>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+  );
+}
+
+function SpeakerIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    </svg>
+  );
+}
