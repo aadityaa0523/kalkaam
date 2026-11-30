@@ -9,6 +9,7 @@ import { checkin, complete, listJobs, postJobs } from './jobs.ts';
 import { areas } from './match.ts';
 import { parseJobs } from './parse.ts';
 import { ensureDemoJobs, seed } from './seed.ts';
+import { phoneRouter } from './telephony.ts';
 import { certificate, record } from './workdays.ts';
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -22,10 +23,12 @@ ensureDemoJobs(db, today());
 // Optional upgrades. The app must run without any of them (Round 2 rule).
 const keys = {
   speech: Boolean(process.env.SARVAM_API_KEY),
-  phone: Boolean(process.env.EXOTEL_SID && process.env.EXOTEL_TOKEN),
+  phone: Boolean(process.env.TWILIO_AUTH_TOKEN),
 };
 
 const app = express();
+app.set('trust proxy', true); // behind ngrok/Render, so publicBase sees the URL Twilio signed
+app.use(phoneRouter(db)); // before express.json: Twilio posts form data
 app.use(express.json({ limit: '50kb' }));
 
 const str = (v: unknown, name: string, max = 500): string => {

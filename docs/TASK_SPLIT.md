@@ -23,7 +23,7 @@ Two agents build Kal Kaam at the same time, on separate branches in separate fol
 - `server/callflow.ts`: the worker call state machine behind `POST /api/call/turn`
 - `server/jobs.ts`: contractor jobs, check-in, complete, wage release
 - `server/workdays.ts`: verified days, 90-day record, certificate data
-- `server/telephony.ts`: optional Exotel webhook (only when keys are set)
+- `server/telephony.ts`: optional Twilio phone line (only when keys are set)
 - `tests/*.test.ts`
 - `Dockerfile`, `docker-compose.yml`, `.env.example`
 
@@ -105,7 +105,7 @@ Everything goes through the endpoints and types in `shared/types.ts`. Summary:
 ## Status
 - [x] Phase 0 skeleton + contract (Claude)
 - [x] Server steps 1–5 (Claude): parser, matching, call flow, contractor jobs, work record + certificate. All endpoints in `shared/types.ts` are live on `claude/server`, with 24 tests passing
-- [ ] Server step 6 (Claude): real phone line via Exotel (optional keys)
+- [x] Server step 6 (Claude): real phone line via **Twilio** (switched from Exotel: Twilio's speech step does the recognition, and the team already used Twilio in Ruko). Routes: `POST /twilio/voice`, `POST /twilio/turn` (Twilio only), and `POST /api/phone/call-me` `{ to, pin, worker_phone? }` → `{ ok, call_sid }`. The web app may add a "Call my phone" box that uses this. 29 tests passing
 - [ ] Web steps 1–6 (Antigravity)
 
 ## Requests
