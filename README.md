@@ -20,6 +20,12 @@ Open http://localhost:3000. No API keys and no `.env` are needed. The app uses b
 
 Optional keys (better speech, real phone number) are listed in `.env.example`. Without them, the app shows "key not set".
 
+## Deploy a public link
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/aadityaa0523/kalkaam)
+
+Uses `render.yaml` and the Dockerfile. The Twilio keys are optional; leave them blank and the browser call still works. On the free plan the demo data reseeds on every restart.
+
 ## Develop
 
 Needs Node 24 or newer (it runs TypeScript directly and uses the built-in `node:sqlite`).
