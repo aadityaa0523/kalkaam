@@ -1,0 +1,40 @@
+import { DatabaseSync } from 'node:sqlite';
+
+// Tables follow the data model in KALKAAM_BUILD_PLAN.md. JSON arrays are stored as TEXT.
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS chowk (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL, lat REAL NOT NULL, lng REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS worker (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, lang TEXT NOT NULL,
+  skills TEXT NOT NULL, home_chowk TEXT NOT NULL REFERENCES chowk(id),
+  min_rate INTEGER NOT NULL, showup_rate REAL NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS contractor (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE,
+  paid_on_time_rate REAL NOT NULL DEFAULT 1, avg_rate INTEGER
+);
+CREATE TABLE IF NOT EXISTS job (
+  id TEXT PRIMARY KEY, contractor_id TEXT NOT NULL REFERENCES contractor(id),
+  site TEXT NOT NULL, chowk TEXT NOT NULL REFERENCES chowk(id), date TEXT NOT NULL,
+  skill TEXT NOT NULL, count INTEGER NOT NULL, rate INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open'
+);
+CREATE TABLE IF NOT EXISTS assignment (
+  id TEXT PRIMARY KEY, job_id TEXT NOT NULL REFERENCES job(id), worker_id TEXT NOT NULL REFERENCES worker(id),
+  status TEXT NOT NULL CHECK (status IN ('offered','accepted','declined','checked_in','done','paid')),
+  otp TEXT, UNIQUE (job_id, worker_id)
+);
+CREATE TABLE IF NOT EXISTS workday (
+  id TEXT PRIMARY KEY, worker_id TEXT NOT NULL REFERENCES worker(id),
+  contractor_id TEXT NOT NULL REFERENCES contractor(id), date TEXT NOT NULL,
+  hours REAL NOT NULL, verified_by TEXT NOT NULL, wage INTEGER NOT NULL, slip_no TEXT,
+  UNIQUE (worker_id, date)
+);
+`;
+
+export function openDb(path = ':memory:'): DatabaseSync {
+  const db = new DatabaseSync(path);
+  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec(SCHEMA);
+  return db;
+}

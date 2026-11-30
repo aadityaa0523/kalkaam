@@ -1,0 +1,28 @@
+{
+  "name": "kalkaam",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kal Kaam: voice-only work exchange for India's daily-wage workers",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "start": "node server/index.ts",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "dependencies": {
+    "express": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.3",
+    "@types/node": "24.3.0",
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "@vitejs/plugin-react": "5.0.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "typescript": "5.9.2",
+    "vite": "7.1.2"
+  }
+}

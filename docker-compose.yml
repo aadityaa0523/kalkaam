@@ -1,0 +1,14 @@
+services:
+  kalkaam:
+    build: .
+    ports:
+      - "3000:3000"
+    # Optional keys only. The app starts and shows its main screen without any .env file.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - kalkaam-data:/app/data
+
+volumes:
+  kalkaam-data:
