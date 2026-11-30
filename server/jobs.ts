@@ -12,7 +12,7 @@ export function feePct(): number {
 }
 const fee = (wages: number) => Math.round((wages * feePct()) / 100);
 
-const SKILLS: Skill[] = ['mistri', 'helper', 'beldar', 'painter', 'plumber', 'electrician', 'loading'];
+const SKILLS: Skill[] = ['mistri', 'helper', 'beldar', 'painter', 'plumber', 'electrician', 'loading', 'carpenter', 'welder'];
 
 export function validateDraft(d: JobDraft): void {
   const ok =
@@ -91,31 +91,45 @@ export function checkin(db: DatabaseSync, assignmentId: string, otp: string): As
 }
 
 // A day counts as verified only here: OTP check-in + contractor's attendance confirmation.
-export function complete(db: DatabaseSync, jobId: string, attendance: { assignment_id: string; hours: number }[]): CompleteResponse {
+export function complete(
+  db: DatabaseSync, jobId: string, attendance: { assignment_id: string; hours: number; rating?: number }[],
+): CompleteResponse {
   const job = db.prepare('SELECT * FROM job WHERE id = ?').get(jobId) as unknown as JobRow | undefined;
   if (!job) throw new HttpError(404, 'Unknown job');
   if (job.status === 'done') throw new HttpError(409, 'Job already completed');
   if (!Array.isArray(attendance) || !attendance.length) throw new HttpError(400, 'Attendance is empty');
-  for (const a of attendance)
+  for (const a of attendance) {
     if (typeof a.hours !== 'number' || a.hours <= 0 || a.hours > 16) throw new HttpError(400, 'Hours must be between 0 and 16');
+    if (a.rating !== undefined && !(Number.isInteger(a.rating) && a.rating >= 1 && a.rating <= 5))
+      throw new HttpError(400, 'Rating must be a whole number from 1 to 5');
+  }
 
   return tx(db, () => {
     const slips: CompleteResponse['slips'] = [];
-    for (const { assignment_id, hours } of attendance) {
-      const a = db.prepare(`SELECT a.status, a.worker_id, w.name FROM assignment a JOIN worker w ON w.id = a.worker_id
-                            WHERE a.id = ? AND a.job_id = ?`).get(assignment_id, jobId) as { status: string; worker_id: string; name: string } | undefined;
+    let crew_lead_commission = 0;
+    for (const { assignment_id, hours, rating } of attendance) {
+      const a = db.prepare(`SELECT a.status, a.worker_id, w.name, w.crew_lead_id, l.commission_pct
+                            FROM assignment a JOIN worker w ON w.id = a.worker_id LEFT JOIN crew_lead l ON l.id = w.crew_lead_id
+                            WHERE a.id = ? AND a.job_id = ?`).get(assignment_id, jobId) as
+        { status: string; worker_id: string; name: string; crew_lead_id: string | null; commission_pct: number | null } | undefined;
       if (!a) throw new HttpError(404, `Assignment ${assignment_id} is not on this job`);
       if (a.status !== 'checked_in') throw new HttpError(409, `${a.name} has not checked in with the OTP`);
       const wage = hours >= 8 ? job.rate : Math.round((job.rate * hours) / 8);
       const slip_no = `SLIP-${randomUUID().slice(0, 8).toUpperCase()}`; // unique across jobs and days
-      db.prepare('INSERT INTO workday VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(randomUUID(), a.worker_id, job.contractor_id, job.date, hours, 'otp+contractor', wage, slip_no);
+      db.prepare('INSERT INTO workday (id, worker_id, contractor_id, date, hours, verified_by, wage, slip_no, rating) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(randomUUID(), a.worker_id, job.contractor_id, job.date, hours, 'otp+contractor', wage, slip_no, rating ?? null);
       db.prepare("UPDATE assignment SET status = 'paid' WHERE id = ?").run(assignment_id);
+      if (a.crew_lead_id && a.commission_pct) {
+        // The mukadam's cut comes out of Kal Kaam's fee, never out of the worker's wage.
+        const amount = Math.round((wage * a.commission_pct) / 100);
+        db.prepare('INSERT INTO payout VALUES (?, ?, ?, ?, ?, ?)').run(randomUUID(), a.crew_lead_id, a.worker_id, jobId, job.date, amount);
+        crew_lead_commission += amount;
+      }
       slips.push({ slip_no, worker_name: a.name, date: job.date, hours, wage });
     }
     db.prepare("UPDATE job SET status = 'done' WHERE id = ?").run(jobId);
     const released_total = slips.reduce((s, x) => s + x.wage, 0);
-    return { released_total, fee_earned: fee(released_total), slips };
+    return { released_total, fee_earned: fee(released_total), crew_lead_commission, slips };
   });
 }
 

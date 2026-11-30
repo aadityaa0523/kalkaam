@@ -28,6 +28,14 @@ CREATE TABLE IF NOT EXISTS assignment (
   otp TEXT, reported_hours REAL, complaint INTEGER NOT NULL DEFAULT 0,
   UNIQUE (job_id, worker_id)
 );
+CREATE TABLE IF NOT EXISTS crew_lead (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE,
+  chowk TEXT NOT NULL REFERENCES chowk(id), commission_pct REAL NOT NULL DEFAULT 2
+);
+CREATE TABLE IF NOT EXISTS payout (
+  id TEXT PRIMARY KEY, crew_lead_id TEXT NOT NULL REFERENCES crew_lead(id), worker_id TEXT NOT NULL REFERENCES worker(id),
+  job_id TEXT NOT NULL REFERENCES job(id), date TEXT NOT NULL, amount INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS workday (
   id TEXT PRIMARY KEY, worker_id TEXT NOT NULL REFERENCES worker(id),
   contractor_id TEXT NOT NULL REFERENCES contractor(id), date TEXT NOT NULL,
@@ -40,9 +48,15 @@ export function openDb(path = ':memory:'): DatabaseSync {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
-  // Migration for databases created before the crew guarantee existed.
-  const cols = db.prepare('PRAGMA table_info(assignment)').all() as { name: string }[];
-  if (!cols.some((c) => c.name === 'no_show')) db.exec('ALTER TABLE assignment ADD COLUMN no_show INTEGER NOT NULL DEFAULT 0');
+  // Additive migrations for databases created by earlier versions.
+  const addColumn = (table: string, column: string, def: string) => {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${def}`);
+  };
+  addColumn('assignment', 'no_show', 'INTEGER NOT NULL DEFAULT 0');
+  addColumn('worker', 'crew_lead_id', 'TEXT REFERENCES crew_lead(id)');
+  addColumn('worker', 'id_checked', 'INTEGER NOT NULL DEFAULT 0'); // crew lead saw an ID; the number is never stored
+  addColumn('workday', 'rating', 'INTEGER'); // site supervisor's 1-5 quality rating
   return db;
 }
 

@@ -59,7 +59,9 @@ const SKILLS: Record<Skill, string[]> = {
   painter: ['painter', 'painters', 'पेंटर', 'पेन्टर', 'পেইন্টার', 'রংমিস্ত্রি'],
   plumber: ['plumber', 'प्लंबर', 'प्लम्बर', 'প্লাম্বার'],
   electrician: ['electrician', 'बिजली', 'बिजली वाला', 'इलेक्ट्रीशियन', 'इलेक्ट्रिशियन', 'ইলেকট্রিশিয়ান'],
-  loading: ['loading', 'palledar', 'लोडिंग', 'पल्लेदार', 'লোডিং'],
+  loading: ['loading', 'loader', 'palledar', 'लोडिंग', 'पल्लेदार', 'লোডিং'],
+  carpenter: ['carpenter', 'badhai', 'barhai', 'kaarpenter', 'बढ़ई', 'बढई', 'कारपेंटर', 'ছুতোর', 'কার্পেন্টার'],
+  welder: ['welder', 'welding', 'वेल्डर', 'वेल्डिंग', 'ওয়েল্ডার'],
 };
 const SKILL_LIST = Object.entries(SKILLS).map(([s, a]) => [s as Skill, a.map(normalize)] as const);
 const TOKEN_SKILL = new Map<string, Skill>();

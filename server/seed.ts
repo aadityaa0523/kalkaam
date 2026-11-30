@@ -18,6 +18,12 @@ const WORKERS = [
   ['w-suresh', 'Suresh Pal', '+910000000006', 'hi', ['mistri'], 'ch-noida-63', 720, 0.93], // standby mason
 ] as const;
 
+// Mukadams who bring their own crews; they earn a commission out of Kal Kaam's fee.
+const CREW_LEADS = [
+  ['l-raju', 'Raju Mukadam', '+910000000201', 'ch-noida-63', 2, ['w-abdul', 'w-pappu', 'w-suresh']],
+  ['l-salim', 'Salim Mukadam', '+910000000202', 'ch-laxmi', 2, ['w-mithun']],
+] as const;
+
 const CONTRACTORS = [
   ['c-sharma', 'Sharma Builders', '+910000000101', 0.98, 640],
   ['c-gupta', 'Gupta Interiors', '+910000000102', 0.81, 600],
@@ -33,13 +39,19 @@ export function seed(db: DatabaseSync): void {
   tx(db, () => {
     const ch = db.prepare('INSERT INTO chowk VALUES (?, ?, ?, ?, ?, ?)');
     for (const [id, name, city, lat, lng, aliases] of CHOWKS) ch.run(id, name, city, lat, lng, JSON.stringify(aliases));
-    const w = db.prepare('INSERT INTO worker VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    const w = db.prepare('INSERT INTO worker (id, name, phone, lang, skills, home_chowk, min_rate, showup_rate) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
     for (const [id, name, phone, lang, skills, chowk, rate, showup] of WORKERS)
       w.run(id, name, phone, lang, JSON.stringify(skills), chowk, rate, showup);
+    const cl = db.prepare('INSERT INTO crew_lead VALUES (?, ?, ?, ?, ?)');
+    const link = db.prepare('UPDATE worker SET crew_lead_id = ?, id_checked = 1 WHERE id = ?');
+    for (const [id, name, phone, chowk, pct, crew] of CREW_LEADS) {
+      cl.run(id, name, phone, chowk, pct);
+      for (const w of crew) link.run(id, w);
+    }
     const c = db.prepare('INSERT INTO contractor VALUES (?, ?, ?, ?, ?)');
     for (const row of CONTRACTORS) c.run(...row);
 
-    const d = db.prepare('INSERT INTO workday VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    const d = db.prepare('INSERT INTO workday (id, worker_id, contractor_id, date, hours, verified_by, wage, slip_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
     for (let i = 0; i < RAMESH_SEED_DAYS; i++)
       d.run(`wd-ramesh-${i}`, 'w-ramesh', i % 3 ? 'c-sharma' : 'c-gupta', addDays('2026-06-01', i), 8, 'otp+contractor', 750, `SLIP-${1000 + i}`);
   });
@@ -48,7 +60,7 @@ export function seed(db: DatabaseSync): void {
 // Puts the sample data back to its starting state (Ramesh at 89 days, fresh jobs) for repeat demos.
 export function resetDemo(db: DatabaseSync, today: string): void {
   tx(db, () => {
-    for (const t of ['assignment', 'workday', 'job', 'worker', 'contractor', 'chowk']) db.exec(`DELETE FROM ${t}`);
+    for (const t of ['payout', 'assignment', 'workday', 'job', 'worker', 'crew_lead', 'contractor', 'chowk']) db.exec(`DELETE FROM ${t}`);
   });
   seed(db);
   ensureDemoJobs(db, today);

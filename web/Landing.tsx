@@ -137,7 +137,7 @@ export function Landing() {
         <ul className="lp-badges">
           <li>Real phone line (Twilio)</li>
           <li>Hindi · Bengali · English</li>
-          <li>36 automated tests</li>
+          <li>45 automated tests</li>
           <li>Runs with no API keys</li>
         </ul>
         <p className="lp-note">Sample workers and contractors · payments are simulated · nothing here is a real person.</p>

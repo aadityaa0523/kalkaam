@@ -158,3 +158,34 @@ a.brand { text-decoration: none; color: inherit; }
 a.btn-secondary { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--border-strong); border-radius: var(--radius); font-weight: 700; }
 .lp-model { margin: 22px 0 0; font-size: 17px; color: var(--ink-muted); }
 .lp-model b { color: var(--ink); }
+
+/* ================= Crew lead portal, analytics, invoice ================= */
+.bottom-nav { grid-template-columns: repeat(4, 1fr); }
+.crew-screen { display: grid; gap: 14px; }
+.crew-earn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.crew-earn > div { background: var(--surface-alt); border-radius: 12px; padding: 12px; }
+.crew-earn b { display: block; font-size: 24px; color: var(--primary-dark); }
+.crew-earn span { font-size: 13px; color: var(--ink-muted); line-height: 1.35; }
+.crew-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chip-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border: 2px solid var(--border); border-radius: 999px; font-weight: 700; cursor: pointer; background: var(--surface); }
+.chip-check.on { border-color: var(--primary); background: #fff7ed; }
+.chip-check input { width: 18px; height: 18px; accent-color: var(--primary); }
+.crew-codes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.crew-codes li { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 2px solid var(--border); border-radius: 12px; }
+.crew-codes b { font-size: 24px; letter-spacing: 0.08em; color: var(--primary-dark); }
+.crew-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.crew-members li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.crew-members li > div { display: grid; }
+.crew-form { display: grid; gap: 10px; }
+.an-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.an-grid > div { background: var(--surface-alt); border-radius: 12px; padding: 12px; }
+.an-grid b { display: block; font-size: 22px; color: var(--ink); }
+.an-grid span { font-size: 13px; color: var(--ink-muted); }
+.inv { margin-top: 12px; border: 2px dashed var(--border-strong); border-radius: 12px; padding: 14px; background: var(--surface); }
+.inv table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.inv td { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.inv td:last-child { text-align: right; font-weight: 700; }
+.inv tr.inv-total td { border-bottom: 0; font-size: 18px; padding-top: 10px; }
+.rating-select { min-height: 44px; }
+@media (max-width: 420px) { .crew-earn, .an-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.crew-screen .picker-title, .crew-screen .picker-title .en { color: var(--ink-muted); }

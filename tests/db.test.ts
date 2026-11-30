@@ -18,7 +18,7 @@ test('a worker cannot log two workdays on the same date', () => {
   const db = openDb();
   seed(db);
   assert.throws(() =>
-    db.prepare('INSERT INTO workday VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    db.prepare('INSERT INTO workday (id, worker_id, contractor_id, date, hours, verified_by, wage, slip_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run('dup', 'w-ramesh', 'c-sharma', '2026-06-01', 8, 'otp+contractor', 750, null),
   );
 });
@@ -36,7 +36,7 @@ test('demo reset puts Ramesh back at 89 days with fresh jobs', () => {
   const db = openDb();
   seed(db);
   ensureDemoJobs(db, '2026-12-01');
-  db.prepare("INSERT INTO workday VALUES ('x', 'w-ramesh', 'c-sharma', '2026-12-02', 8, 'otp+contractor', 750, null)").run();
+  db.prepare("INSERT INTO workday (id, worker_id, contractor_id, date, hours, verified_by, wage, slip_no) VALUES ('x', 'w-ramesh', 'c-sharma', '2026-12-02', 8, 'otp+contractor', 750, null)").run();
   resetDemo(db, '2026-12-01');
   const n = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
   assert.equal(n("SELECT COUNT(*) AS n FROM workday WHERE worker_id = 'w-ramesh'"), RAMESH_SEED_DAYS);

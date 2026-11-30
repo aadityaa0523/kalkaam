@@ -13,9 +13,9 @@ import { NEEDED_DAYS, record } from './workdays.ts';
 // ---------- what the agent says ----------
 
 const SKILL_NAME: Record<Lang, Record<Skill, string>> = {
-  hi: { mistri: 'मिस्त्री', helper: 'हेल्पर', beldar: 'बेलदार', painter: 'पेंटर', plumber: 'प्लंबर', electrician: 'बिजली मिस्त्री', loading: 'लोडिंग' },
-  bn: { mistri: 'রাজমিস্ত্রি', helper: 'হেল্পার', beldar: 'মজুর', painter: 'রংমিস্ত্রি', plumber: 'প্লাম্বার', electrician: 'ইলেকট্রিশিয়ান', loading: 'লোডিং' },
-  en: { mistri: 'mason', helper: 'helper', beldar: 'labourer', painter: 'painter', plumber: 'plumber', electrician: 'electrician', loading: 'loading worker' },
+  hi: { mistri: 'मिस्त्री', helper: 'हेल्पर', beldar: 'बेलदार', painter: 'पेंटर', plumber: 'प्लंबर', electrician: 'बिजली मिस्त्री', loading: 'लोडिंग', carpenter: 'बढ़ई', welder: 'वेल्डर' },
+  bn: { mistri: 'রাজমিস্ত্রি', helper: 'হেল্পার', beldar: 'মজুর', painter: 'রংমিস্ত্রি', plumber: 'প্লাম্বার', electrician: 'ইলেকট্রিশিয়ান', loading: 'লোডিং', carpenter: 'ছুতোর মিস্ত্রি', welder: 'ওয়েল্ডার' },
+  en: { mistri: 'mason', helper: 'helper', beldar: 'labourer', painter: 'painter', plumber: 'plumber', electrician: 'electrician', loading: 'loading worker', carpenter: 'carpenter', welder: 'welder' },
 };
 
 const M = {

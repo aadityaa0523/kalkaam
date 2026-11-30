@@ -6,6 +6,8 @@ import { turn } from './callflow.ts';
 import { today } from './dates.ts';
 import { HttpError, openDb } from './db.ts';
 import { checkin, complete, listJobs, noShow, postJobs, wageRegisterCsv } from './jobs.ts';
+import { fillCrew, leadView, listLeads, registerWorker } from './crew.ts';
+import { analytics, invoice } from './reports.ts';
 import { areas } from './match.ts';
 import { parseJobs } from './parse.ts';
 import { ensureDemoJobs, resetDemo, seed } from './seed.ts';
@@ -93,6 +95,30 @@ app.get('/api/contractors/:id/jobs', (req, res) => {
 
 app.post('/api/assignments/:id/checkin', (req, res) => {
   res.json(checkin(db, req.params.id, str(req.body?.otp, 'otp', 8)));
+});
+
+app.get('/api/crew-leads', (_req, res) => {
+  res.json(listLeads(db));
+});
+
+app.get('/api/crew-leads/:id', (req, res) => {
+  res.json(leadView(db, req.params.id, today()));
+});
+
+app.post('/api/crew-leads/:id/workers', (req, res) => {
+  res.json(registerWorker(db, req.params.id, req.body ?? {}));
+});
+
+app.post('/api/crew-leads/:id/fill', (req, res) => {
+  res.json(fillCrew(db, req.params.id, req.body ?? {}));
+});
+
+app.get('/api/contractors/:id/analytics', (req, res) => {
+  res.json(analytics(db, req.params.id));
+});
+
+app.get('/api/jobs/:id/invoice', (req, res) => {
+  res.json(invoice(db, req.params.id));
 });
 
 app.post('/api/assignments/:id/no-show', (req, res) => {

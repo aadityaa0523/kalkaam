@@ -5,12 +5,13 @@ import { createRoot } from 'react-dom/client';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
 import { Certificate } from './Certificate.tsx';
 import { Contractor } from './Contractor.tsx';
+import { CrewLead } from './CrewLead.tsx';
 import { Landing } from './Landing.tsx';
 import { LiveDemo } from './LiveDemo.tsx';
 import { RecordScreen } from './Record.tsx';
 import { WorkerCall } from './WorkerCall.tsx';
 
-type Tab = 'call' | 'contractor' | 'record' | 'certificate';
+type Tab = 'call' | 'contractor' | 'crew' | 'record' | 'certificate';
 
 const FALLBACK_WORKERS: WorkerSummary[] = [
   { id: 'w-ramesh', name: 'Ramesh Kumar', phone: '+910000000001', lang: 'hi' },
@@ -199,6 +200,8 @@ function App() {
 
         {tab === 'contractor' && <Contractor contractor={currentContractor} />}
 
+        {tab === 'crew' && <CrewLead />}
+
         {tab === 'record' && (
           <RecordScreen worker={currentWorker} onViewCertificate={() => setTab('certificate')} />
         )}
@@ -226,6 +229,15 @@ function App() {
         >
           <span className="hi-main">ठेकेदार</span>
           <span className="en-sub">Contractor</span>
+        </button>
+        <button
+          type="button"
+          className={`nav-tab ${tab === 'crew' ? 'active' : ''}`}
+          onClick={() => setTab('crew')}
+          aria-current={tab === 'crew' ? 'page' : undefined}
+        >
+          <span className="hi-main">मुकादम</span>
+          <span className="en-sub">Crew lead</span>
         </button>
         <button
           type="button"

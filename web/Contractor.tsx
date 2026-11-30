@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
+  Analytics,
   AssignmentStatus,
   CompleteResponse,
+  Invoice,
   Job,
   JobDraft,
   Skill,
@@ -27,6 +29,8 @@ const SKILLS: { value: Skill; hi: string; en: string }[] = [
   { value: 'plumber', hi: 'प्लंबर', en: 'Plumber' },
   { value: 'electrician', hi: 'इलेक्ट्रीशियन', en: 'Electrician' },
   { value: 'loading', hi: 'लोडिंग', en: 'Loading' },
+  { value: 'carpenter', hi: 'बढ़ई', en: 'Carpenter' },
+  { value: 'welder', hi: 'वेल्डर', en: 'Welder' },
 ];
 
 const STATUS_BADGE: Record<AssignmentStatus, { hi: string; en: string; cls: string }> = {
@@ -58,6 +62,9 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
   const [completeBusyId, setCompleteBusyId] = useState<string | null>(null);
   const [slipsByJob, setSlipsByJob] = useState<Record<string, CompleteResponse>>({});
   const [error, setError] = useState<string>('');
+  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [invoices, setInvoices] = useState<Record<string, Invoice>>({});
+  const [ratings, setRatings] = useState<Record<string, number>>({});
 
   const speechRef = useRef<SpeechController | null>(null);
 
@@ -66,6 +73,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
     try {
       const list = await api.listContractorJobs(contractor.id);
       setJobs(list);
+      api.getAnalytics(contractor.id).then(setAnalytics).catch(() => setAnalytics(null));
       setHoursInputs((prev) => {
         const next = { ...prev };
         for (const j of list) {
@@ -211,6 +219,19 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
 
   const registerUrl = api.wageRegisterUrl(contractor.id);
 
+  const toggleInvoice = async (jobId: string) => {
+    if (invoices[jobId]) {
+      setInvoices(({ [jobId]: _, ...rest }) => rest);
+      return;
+    }
+    try {
+      const inv = await api.getInvoice(jobId);
+      setInvoices((prev) => ({ ...prev, [jobId]: inv }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load invoice');
+    }
+  };
+
   const handleCompleteJob = async (job: Job) => {
     // Only workers who checked in with their code are paid; the server refuses the rest.
     const eligible = job.assignments.filter((a) => a.status === 'checked_in');
@@ -221,6 +242,7 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
     const attendance = eligible.map((a) => ({
       assignment_id: a.id,
       hours: Number(hoursInputs[a.id] ?? 8),
+      ...(ratings[a.id] ? { rating: ratings[a.id] } : {}),
     }));
     setCompleteBusyId(job.id);
     setError('');
@@ -436,6 +458,17 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
           </div>
         </div>
 
+        {analytics && analytics.jobs > 0 && (
+          <div className="an-grid" aria-label="Contractor analytics">
+            <div><b>{analytics.attendance_rate === null ? '—' : `${analytics.attendance_rate}%`}</b><span>हाज़िरी · attendance</span></div>
+            <div><b>{analytics.worker_days}</b><span>पक्के दिन · paid worker-days</span></div>
+            <div><b>₹{analytics.wages_paid.toLocaleString('en-IN')}</b><span>मजदूरी · wages paid</span></div>
+            <div><b>{analytics.no_shows}</b><span>नहीं आए · no-shows replaced</span></div>
+            <div><b>{analytics.avg_rating ?? '—'}{analytics.avg_rating ? '★' : ''}</b><span>काम की रेटिंग · quality</span></div>
+            <div><b>₹{analytics.fees_paid.toLocaleString('en-IN')}</b><span>सेवा शुल्क · service fees</span></div>
+          </div>
+        )}
+
         {loadingJobs ? (
           <p>लोड हो रहा है... / Loading crew...</p>
         ) : jobs.length === 0 ? (
@@ -539,6 +572,17 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
                                     }))
                                   }
                                 />
+                                {asg.status === 'checked_in' && (
+                                  <select
+                                    className="input-control rating-select"
+                                    aria-label={`Quality rating for ${asg.worker_name}`}
+                                    value={ratings[asg.id] ?? ''}
+                                    onChange={(e) => setRatings((prev) => ({ ...prev, [asg.id]: Number(e.target.value) }))}
+                                  >
+                                    <option value="">रेटिंग · Rate</option>
+                                    {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)}
+                                  </select>
+                                )}
                               </div>
                             )}
                           </div>
@@ -566,6 +610,11 @@ export function Contractor({ contractor, live = false }: ContractorProps) {
                   )}
 
                   {slipsData && <WageSlipsList data={slipsData} />}
+
+                  <button type="button" className="btn-secondary btn-compact" style={{ marginTop: 8 }} onClick={() => void toggleInvoice(job.id)}>
+                    {invoices[job.id] ? 'बिल छुपाएँ · Hide invoice' : isDone ? 'बिल · Invoice' : 'अनुमानित बिल · Pro-forma invoice'}
+                  </button>
+                  {invoices[job.id] && <InvoiceView inv={invoices[job.id]} />}
                 </article>
               );
             })}
@@ -598,6 +647,25 @@ function WageSlipsList({ data }: { data: CompleteResponse }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function InvoiceView({ inv }: { inv: Invoice }) {
+  const r = (n: number) => '₹' + n.toLocaleString('en-IN');
+  return (
+    <div className="inv" aria-label="Invoice">
+      <div className="bilingual-stack" style={{ marginBottom: 8 }}>
+        <span className="hi-main">{inv.kind === 'final' ? 'बिल' : 'अनुमानित बिल'} · {inv.invoice_no}</span>
+        <span className="en-sub">{inv.kind === 'final' ? 'Invoice' : 'Pro-forma invoice'} · {inv.contractor_name} · {inv.site} · {inv.date}</span>
+      </div>
+      <table>
+        <tbody>
+          {inv.lines.map((l, i) => <tr key={i}><td>{l.label}</td><td>{r(l.amount)}</td></tr>)}
+          <tr className="inv-total"><td>कुल · Total</td><td>{r(inv.total)}</td></tr>
+        </tbody>
+      </table>
+      <p className="en-sub" style={{ marginBottom: 0 }}>{inv.note}</p>
     </div>
   );
 }

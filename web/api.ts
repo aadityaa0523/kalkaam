@@ -11,6 +11,12 @@ import type {
   JobParseResponse,
   Lang,
   NoShowResponse,
+  Analytics,
+  CrewLeadSummary,
+  CrewLeadView,
+  CrewWorker,
+  FillResponse,
+  Invoice,
   Skill,
   WageSlip,
   Workday,
@@ -254,6 +260,8 @@ const SKILL_KEYWORDS: Record<Skill, string[]> = {
   plumber: ['plumber', 'pipe', 'प्लंबर', 'नल', 'প্লাম্বার'],
   electrician: ['electrician', 'bijli', 'बिजली', 'इलेक्ट्रीशियन', 'ইলেকট্রিশিয়ান'],
   loading: ['loading', 'loader', 'लोडिंग', 'माल', 'লোডিং'],
+  carpenter: ['carpenter', 'badhai', 'बढ़ई', 'बढई', 'ছুতোর'],
+  welder: ['welder', 'welding', 'वेल्डर', 'ওয়েল্ডার'],
 };
 
 function detectSkill(text: string): Skill | null {
@@ -819,7 +827,7 @@ function mockCompleteJob(jobId: string, attendance: { assignment_id: string; hou
     }
   }
   job.status = 'done';
-  return { released_total, fee_earned: Math.round((released_total * MOCK_FEE_PCT) / 100), slips };
+  return { released_total, fee_earned: Math.round((released_total * MOCK_FEE_PCT) / 100), crew_lead_commission: 0, slips };
 }
 
 function mockWorkerRecord(workerId: string): WorkerRecord {
@@ -983,6 +991,44 @@ export const api = {
     });
   },
 
+  // ---- Crew leads, analytics, invoices (server only; mock mode shows a message) ----
+  async listCrewLeads(): Promise<CrewLeadSummary[]> {
+    if (isMockMode()) return [];
+    return requestJson<CrewLeadSummary[]>('/api/crew-leads');
+  },
+
+  async getCrewLead(id: string): Promise<CrewLeadView> {
+    if (isMockMode()) throw new Error('Crew leads need the server (open without ?mock=1)');
+    return requestJson<CrewLeadView>(`/api/crew-leads/${encodeURIComponent(id)}`);
+  },
+
+  async registerCrewWorker(
+    leadId: string,
+    body: { name: string; phone: string; skills: Skill[]; min_rate: number; lang: Lang; id_checked: boolean },
+  ): Promise<CrewWorker> {
+    return requestJson<CrewWorker>(`/api/crew-leads/${encodeURIComponent(leadId)}/workers`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  async fillCrew(leadId: string, jobId: string, workerIds: string[]): Promise<FillResponse> {
+    return requestJson<FillResponse>(`/api/crew-leads/${encodeURIComponent(leadId)}/fill`, {
+      method: 'POST',
+      body: JSON.stringify({ job_id: jobId, worker_ids: workerIds }),
+    });
+  },
+
+  async getAnalytics(contractorId: string): Promise<Analytics | null> {
+    if (isMockMode()) return null;
+    return requestJson<Analytics>(`/api/contractors/${encodeURIComponent(contractorId)}/analytics`);
+  },
+
+  async getInvoice(jobId: string): Promise<Invoice> {
+    if (isMockMode()) throw new Error('Invoices need the server (open without ?mock=1)');
+    return requestJson<Invoice>(`/api/jobs/${encodeURIComponent(jobId)}/invoice`);
+  },
+
   async markNoShow(assignmentId: string): Promise<NoShowResponse> {
     if (isMockMode()) return { freed: true, standby: 2 };
     return requestJson<NoShowResponse>(`/api/assignments/${encodeURIComponent(assignmentId)}/no-show`, {
@@ -998,7 +1044,7 @@ export const api = {
 
   async completeJob(
     jobId: string,
-    attendance: { assignment_id: string; hours: number }[],
+    attendance: { assignment_id: string; hours: number; rating?: number }[],
   ): Promise<CompleteResponse> {
     if (isMockMode()) {
       return mockCompleteJob(jobId, attendance);

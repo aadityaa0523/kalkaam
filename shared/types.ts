@@ -2,7 +2,7 @@
 // Change this file only by agreement; both sides build against it. See docs/TASK_SPLIT.md.
 
 export type Lang = 'hi' | 'bn' | 'en';
-export type Skill = 'mistri' | 'helper' | 'beldar' | 'painter' | 'plumber' | 'electrician' | 'loading';
+export type Skill = 'mistri' | 'helper' | 'beldar' | 'painter' | 'plumber' | 'electrician' | 'loading' | 'carpenter' | 'welder';
 
 // ---------- Worker voice call (POST /api/call/turn) ----------
 // The browser does speech-to-text, sends the text, then speaks `say` back with speechSynthesis.
@@ -110,6 +110,7 @@ export interface WageSlip {
 export interface CompleteResponse {
   released_total: number; // wages paid to workers
   fee_earned: number; // Kal Kaam's service fee on those wages
+  crew_lead_commission: number; // paid to mukadams out of the fee
   slips: WageSlip[];
 }
 
@@ -152,6 +153,52 @@ export interface CertificateData {
   entries: { contractor_name: string; from: string; to: string; days: number }[];
   status: 'draft_unsigned'; // a contractor, union or the board must sign it
   note: string; // e.g. "Draft. Check your state board's rules."
+}
+
+// ---------- Crew leads (mukadams): bring their workers, fill crews, earn commission ----------
+
+export interface CrewLeadSummary { id: string; name: string; chowk: string; chowk_name: string; commission_pct: number }
+
+export interface CrewWorker {
+  id: string; name: string; phone: string; skills: Skill[]; min_rate: number;
+  showup_rate: number; avg_rating: number | null; id_checked: boolean;
+}
+
+export interface CrewRequest { // an open job this lead's crew can fill
+  job_id: string; contractor_name: string; site: string; chowk_name: string; date: string; start_time: string;
+  skill: Skill; rate: number; spots_left: number;
+}
+
+// GET /api/crew-leads/:id -> CrewLeadView
+export interface CrewLeadView {
+  lead: CrewLeadSummary;
+  workers: CrewWorker[];
+  requests: CrewRequest[];
+  earnings_total: number;
+  earnings: { date: string; worker_name: string; amount: number }[]; // newest first
+}
+
+// POST /api/crew-leads/:id/workers body: { name, phone, skills: Skill[], min_rate, lang?, id_checked? } -> CrewWorker
+// POST /api/crew-leads/:id/fill body: { job_id, worker_ids: string[] } -> FillResponse
+export interface FillResponse { filled: { worker_id: string; worker_name: string; otp: string }[] }
+
+// ---------- Contractor reports ----------
+
+// GET /api/contractors/:id/analytics -> Analytics
+export interface Analytics {
+  jobs: number; crew_booked: number; checked_in: number; no_shows: number;
+  attendance_rate: number | null; // checked in / (checked in + no-shows)
+  worker_days: number; wages_paid: number; fees_paid: number; avg_rating: number | null;
+  by_site: { site: string; worker_days: number; wages: number }[];
+}
+
+// GET /api/jobs/:id/invoice -> Invoice (pro-forma before the day, final after wages are released)
+export interface Invoice {
+  invoice_no: string; kind: 'pro_forma' | 'final'; date: string;
+  contractor_name: string; site: string;
+  lines: { label: string; qty: number; rate: number; amount: number }[];
+  wages: number; service_fee: number; gst_on_fee: number; total: number;
+  note: string;
 }
 
 // ---------- Live counters for the landing page (GET /api/stats) ----------
