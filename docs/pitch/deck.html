@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kal Kaam: Pitch Deck</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root { --ink:#111; --muted:#555; --line:#d9d4c7; --accent:#b45309; --paper:#fffdf7; --tint:#fbf3e2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif; color:var(--ink); background:var(--paper); }
+  .s { width:297mm; height:210mm; padding:16mm 18mm 14mm; page-break-after:always; position:relative; overflow:hidden; background:var(--paper); }
+  .s:last-child { page-break-after:auto; }
+  .k { font-size:10pt; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 4mm; }
+  h1 { font-size:34pt; line-height:1.1; margin:0 0 6mm; }
+  h2 { font-size:24pt; line-height:1.15; margin:0 0 6mm; }
+  p, li, td, th { font-size:12.5pt; line-height:1.45; }
+  ul { margin:0; padding-left:6mm; } li { margin-bottom:2mm; }
+  .lead { font-size:15pt; color:#222; max-width:230mm; }
+  .muted { color:var(--muted); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10mm; }
+  .cols3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8mm; }
+  .box { border:1.2pt solid var(--line); border-radius:3mm; padding:5mm 6mm; background:#fff; }
+  .box h3 { font-size:13.5pt; margin:0 0 2mm; }
+  .big { font-size:30pt; font-weight:800; color:var(--accent); line-height:1; margin:0 0 2mm; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; vertical-align:top; padding:2.2mm 3mm; border-bottom:.8pt solid var(--line); }
+  th { font-size:11pt; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  td.n { white-space:nowrap; font-weight:700; }
+  .take { margin-top:6mm; padding:4mm 6mm; background:var(--tint); border-radius:3mm; font-size:13.5pt; font-weight:600; }
+  .foot { position:absolute; bottom:7mm; left:18mm; right:18mm; display:flex; justify-content:space-between; font-size:9pt; color:var(--muted); }
+  .small td, .small th, .small li { font-size:11pt; }
+  .src { font-size:9.5pt; color:var(--muted); margin-top:4mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="s">
+  <p class="k">Scaler × Wispr Flow · India Runs on Voice · Round 2 · Team CONGNIVISTA</p>
+  <h1>Kal Kaam (कल काम)<br>Guaranteed construction crews, paid the same day, booked by voice.</h1>
+  <p class="lead">A contractor books tomorrow's crew with one voice note. Workers accept the job on a phone call in their own language, on any phone. Kal Kaam guarantees the crew shows up, replaces anyone who doesn't by 9:30 am, pays every worker the same evening, and builds the 90-day work record that unlocks construction welfare benefits.</p>
+  <div class="cols3" style="margin-top:10mm">
+    <div class="box"><h3>Theme</h3><p>Livelihoods and small business</p></div>
+    <div class="box"><h3>Voice-first</h3><p>Workers never type or read. The whole job (profile, offer, accept, check-in code, payment check) happens by speaking.</p></div>
+    <div class="box"><h3>Try it</h3><p>Live: kalkaam.onrender.com (split demo at /#demo)<br>Code: github.com/aadityaa0523/kalkaam</p></div>
+  </div>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <p class="k">The problem</p>
+  <h2>Every morning, crores of workers stand at a labour chowk hoping for a day's work, and contractors can't count on the crew they hired.</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>For the worker</h3>
+      <ul>
+        <li>Work is found by standing at the chowk at dawn. Many go home with nothing.</li>
+        <li>Wages are paid late, cut, or not paid at all, with no record to complain with.</li>
+        <li>Welfare boards need proof of 90 days of construction work in a year. Chowk workers have no such proof, so they miss benefits that are already theirs.</li>
+        <li>Most job apps need a smartphone, typing and reading.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>For the contractor</h3>
+      <ul>
+        <li>Crews booked through a mukadam (crew leader) often don't turn up, and a lost morning costs the whole site.</li>
+        <li>Cash has to be ready every evening for daily wages.</li>
+        <li>The new labour codes expect appointment letters, wage registers and electronic wage slips. Small contractors have no tool for this.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="take">The money already exists: welfare boards hold ₹48,000 crore or more of unspent construction cess, largely because workers can't prove their days of work.</p>
+  <p class="src">Sources: The India Forum (Feb 2026) and RTI-based reports on unspent BOCW cess; Delhi BOCW Welfare Board 90-day certificate rules; YUVA policy brief on naka workers.</p>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="s">
+  <p class="k">The solution</p>
+  <h2>One phone call for the worker. One voice note for the contractor. A guarantee in between.</h2>
+  <table>
+    <tr><th style="width:20%">Step</th><th>What happens</th></tr>
+    <tr><td class="n">1. Contractor books</td><td>Says "Kal Sector 62 mein 2 mistri 800 rupaye" (or types it). Kal Kaam turns it into job cards. Wages plus a 12% service fee are held up front.</td></tr>
+    <tr><td class="n">2. Worker gets a call</td><td>"Namaste Ramesh ji. Kal ka kaam dhoondein?" The worker answers by voice: yes or no, trade, area, minimum rate. Nearest matching jobs are offered first, never below the worker's minimum rate.</td></tr>
+    <tr><td class="n">3. Crew lead fills crews</td><td>A mukadam books named workers from their own crew onto open requests and earns 2% of every paid day, out of Kal Kaam's fee, never out of the worker's wage.</td></tr>
+    <tr><td class="n">4. Check-in at 9 am</td><td>Each worker gets a 4-digit code by voice. The supervisor enters it. Anyone who hasn't checked in is replaced from the chowk's standby pool by 9:30.</td></tr>
+    <tr><td class="n">5. Same-day pay</td><td>Wages are released in the evening only for workers who checked in, with a wage slip, a 1 to 5 star rating and a wage register for the contractor.</td></tr>
+    <tr><td class="n">6. The record</td><td>Every paid day is a verified work day. At 90 days the worker gets a draft welfare-board certificate, ready for an employer or authorised union to sign.</td></tr>
+  </table>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <p class="k">Why voice is the product, not a feature</p>
+  <h2>The worker side cannot exist without voice.</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>No typing, no reading, no app.</b> A worker with a basic phone completes the entire flow by speaking.</li>
+        <li><b>Their own language.</b> Call scripts in 14 Indian languages (Hindi, Bengali, English, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Urdu, Bhojpuri, Hinglish). 16 more regional languages and dialects are answered in the closest of those 14.</li>
+        <li><b>Built for how chowks talk.</b> Understands Hindi number words, Devanagari and Bengali digits, mixed Hindi-English, and the "do" problem (do = give, or do = 2).</li>
+        <li><b>Contractors speak too.</b> A single voice note becomes several job cards with trade, count, rate, site and start time.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Two ways to reach a worker</h3>
+      <p><b>Browser call (works today, no keys):</b> speech recognition and speech output built into the browser, plus one-tap spoken replies.</p>
+      <p><b>Real phone line (ready, needs keys):</b> the same call flow behind a phone number. The worker dials or is called; speech in, speech out. Requests are signature-checked.</p>
+      <p class="muted">Without keys the phone line shows "key not set" and everything else still runs, as the rules ask.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="s">
+  <p class="k">Who it is for</p>
+  <h2>Three users, one marketplace.</h2>
+  <div class="cols3">
+    <div class="box"><h3>Daily-wage construction workers</h3><p>Masons, helpers, labourers, painters, plumbers, electricians, carpenters, welders and loaders who find work at labour chowks. Often migrants, often on basic phones.</p><p class="muted">Pay nothing. Get tomorrow's job, same-day wages and a welfare record.</p></div>
+    <div class="box"><h3>Small and mid-size contractors</h3><p>Builders and sub-contractors who hire 5 to 50 daily workers per site and lose mornings to no-shows.</p><p class="muted">Pay wages + 12%. Get a guaranteed crew, one invoice, wage slips and a wage register.</p></div>
+    <div class="box"><h3>Mukadams (crew leads)</h3><p>The people who already gather crews at each chowk. They are the supply, so they are partners, not competition.</p><p class="muted">Earn 2% of every paid day, paid the same day, from Kal Kaam's fee.</p></div>
+  </div>
+  <p class="take">First market: labour chowks in the Noida and Delhi NCR belt (Sector 63, Laxmi Nagar in the demo data), where Delhi's board accepts union and self-certificates for the 90 days.</p>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="s">
+  <p class="k">Addressable market</p>
+  <h2>7 crore people build India, and most are hired and paid by the day.</h2>
+  <div class="cols3">
+    <div class="box"><p class="big">7.47 crore</p><p>people employed in construction (RBI KLEMS, 2022-23), up from 5.47 crore in 2017-18.</p></div>
+    <div class="box"><p class="big">5.73 crore</p><p>workers registered with construction welfare boards (Ministry of Labour, Jan 2025). Many registrations lapse for want of work proof.</p></div>
+    <div class="box"><p class="big">₹48,000 Cr+</p><p>of construction welfare cess unspent (estimates range up to ₹70,000 Cr).</p></div>
+  </div>
+  <table class="small" style="margin-top:6mm">
+    <tr><th style="width:12%">Level</th><th>How it is calculated (estimates; every assumption is stated)</th><th style="width:22%">Yearly value</th></tr>
+    <tr><td class="n">TAM</td><td>7.47 crore workers × 250 working days × ₹600 average daily wage = about ₹11 lakh crore of wages a year. Kal Kaam's 12% fee on that.</td><td class="n">≈ ₹1.3 lakh crore of fees</td></tr>
+    <tr><td class="n">SAM</td><td>Assumption to validate: about 10 lakh chowk-hired construction workers in Delhi NCR × 200 days × ₹700 = ₹14,000 crore of wages. 12% fee.</td><td class="n">≈ ₹1,680 crore of fees</td></tr>
+    <tr><td class="n">SOM (3 years)</td><td>3,000 paid worker-days a day × 300 days × ₹750 × 12%. That is about 0.5% of NCR's chowk wage bill.</td><td class="n">≈ ₹8 crore a year (≈ $1M)</td></tr>
+  </table>
+  <p class="src">Sources: Rajya Sabha reply, Dec 2024, citing RBI KLEMS; PIB release on the 16th BoCW Monitoring Committee meeting, Jan 2025; The India Forum, Feb 2026. The NCR worker count and average wages are our assumptions and will be replaced with chowk survey data.</p>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="s">
+  <p class="k">Business model</p>
+  <h2>We earn on the wage bill, like Instawork and Wonolo, not on a listing fee.</h2>
+  <div class="cols">
+    <table>
+      <tr><th>One booking in the demo: 2 helpers × ₹550</th><th>₹</th></tr>
+      <tr><td>Wages, passed straight to workers</td><td class="n">1,100</td></tr>
+      <tr><td>Kal Kaam service fee (12%)</td><td class="n">132</td></tr>
+      <tr><td>GST 18% on the fee only</td><td class="n">24</td></tr>
+      <tr><td><b>Contractor pays up front</b></td><td class="n">1,256</td></tr>
+      <tr><td>Crew lead commission (2%, from the fee)</td><td class="n">22</td></tr>
+      <tr><td>Kal Kaam keeps</td><td class="n">110</td></tr>
+    </table>
+    <div>
+      <ul>
+        <li><b>Why contractors pay:</b> a guaranteed crew, replacement by 9:30, no daily cash run, one invoice, labour-code paperwork done for them.</li>
+        <li><b>Why nobody goes around us:</b> skip Kal Kaam and the contractor loses the guarantee and the paperwork; the worker loses same-day pay and the verified days that lead to welfare benefits.</li>
+        <li><b>Later revenue:</b> compliance plans for builders, fees per verified welfare registration, and wage advances and insurance built on the work record, through licensed partners.</li>
+      </ul>
+      <p class="src">GST is shown on the fee only, assuming wages are passed through as a pure agent. To be confirmed with a chartered accountant.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="s">
+  <p class="k">Competition</p>
+  <h2>Others sign up workers. We guarantee the crew and own the money flow.</h2>
+  <table class="small">
+    <tr><th style="width:16%">Company</th><th>What they do</th><th style="width:34%">Where Kal Kaam differs</th></tr>
+    <tr><td class="n">Project Hero</td><td>Contractor app to recruit and manage construction workers. $3.2M seed (2022). Claims 400,000 workers but about 3,000 placed; later added construction-materials delivery.</td><td>Crews through mukadams, a replacement guarantee, and voice for workers instead of an app.</td></tr>
+    <tr><td class="n">Labour27</td><td>Project-based crews through 400+ service-provider centres, escrow, compliance and GST invoices; apps for each role.</td><td>Next-morning crews, same-day pay, 9:30 replacement, and a phone call in the worker's language. We match its escrow, crew-lead commission, ratings, analytics and invoices.</td></tr>
+    <tr><td class="n">Bandhoo</td><td>Started with labour; now enterprise construction software (monitoring, cost management).</td><td>We stay with the chowk and the small contractor.</td></tr>
+    <tr><td class="n">Dihadi</td><td>WhatsApp and SMS matching pilot (₹10 L grant).</td><td>Voice phone call, wage guarantee and the welfare record.</td></tr>
+    <tr><td class="n">Snabbit, Pronto</td><td>Well funded "guaranteed in minutes" home services.</td><td>Same promise of guaranteed supply, for a far larger construction workforce.</td></tr>
+  </table>
+  <p class="take">The moat is not software: chowk-by-chowk crew density, wages flowing through us, and a verified work record that only exists for work booked through Kal Kaam.</p>
+  <p class="src">Competitor details from their public websites and funding announcements, checked 30 Nov 2026. Project Hero placement figure is from public reporting.</p>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="s">
+  <p class="k">What it depends on</p>
+  <h2>Third-party dependencies, their cost, and what we do if they fail.</h2>
+  <table class="small">
+    <tr><th style="width:17%">Dependency</th><th style="width:25%">Used for</th><th style="width:22%">Cost (approximate)</th><th>Risk and backup</th></tr>
+    <tr><td class="n">Browser speech (Web Speech API)</td><td>Speech-to-text and text-to-speech in the web demo, no keys</td><td>Free</td><td>Works best in Chrome; audio goes to the browser vendor; language coverage varies. Backup: one-tap spoken replies, and the phone line below.</td></tr>
+    <tr><td class="n">Twilio Voice (or Exotel in India)</td><td>Real phone number: calls, speech capture and spoken replies</td><td>Per minute, roughly ₹1 to ₹2 a minute for calls in India; check current rates</td><td>Indian numbers need KYC and telecom registration, and availability can be slow. Backup: Exotel or Plivo; the call flow is provider-neutral.</td></tr>
+    <tr><td class="n">Sarvam AI, Gnani, or Bhashini (optional)</td><td>Better Indian-language speech recognition and voices</td><td>Pay per use; Bhashini is a free government service</td><td>Price changes or rate limits. Backup: switch provider, or fall back to the phone provider's own speech. Kal Kaam's parser is rule-based, so it needs no paid language model.</td></tr>
+    <tr><td class="n">Hosting (Render) and SQLite</td><td>App server and data</td><td>Free tier now; about $7 to $25 a month for an always-on server with a disk</td><td>Free tier sleeps and resets demo data. Move to a paid plan with a disk, or Postgres, before the pilot.</td></tr>
+  </table>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>9</span></div>
+</section>
+
+<!-- 9b -->
+<section class="s">
+  <p class="k">What it depends on (continued)</p>
+  <h2>Money and the rules we rely on.</h2>
+  <table class="small">
+    <tr><th style="width:17%">Dependency</th><th style="width:25%">Used for</th><th style="width:22%">Cost (approximate)</th><th>Risk and backup</th></tr>
+    <tr><td class="n">Licensed payment partner (e.g. Razorpay, Cashfree)</td><td>Holding wages up front and paying workers by UPI the same day</td><td>A few rupees per payout plus a fee on collection</td><td>Holding money is regulated: we never hold it ourselves. Partner downtime: pay the next morning and tell workers by voice. Payments are simulated in the prototype.</td></tr>
+    <tr><td class="n">State welfare board rules</td><td>Turning verified days into a 90-day certificate</td><td>None</td><td>Rules differ by state. Start in Delhi, where unions and self-certificates are accepted; Kal Kaam provides evidence and a person signs.</td></tr>
+  </table>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>10</span></div>
+</section>
+
+<!-- 10 -->
+<section class="s">
+  <p class="k">Go-to-market and launch plan</p>
+  <h2>Win one chowk, then copy it. Contractors first, because demand is the hard side.</h2>
+  <table class="small">
+    <tr><th style="width:16%">When</th><th>What we do</th><th style="width:32%">Done when</th></tr>
+    <tr><td class="n">Week 1-2</td><td>Interview 3 contractors, 3 mukadams and 20 to 30 workers at one Noida chowk. Record rates, no-shows, phone types, welfare card status.</td><td>Two contractors say they would pay wages + 12% for a guaranteed crew; one mukadam agrees to try.</td></tr>
+    <tr><td class="n">Round 3 (13 Dec)</td><td>One real paid crew-day booked through Kal Kaam, recorded with consent.</td><td>A real contractor, a real crew, same-day pay shown live.</td></tr>
+    <tr><td class="n">Month 1</td><td>One chowk, 2 to 3 contractors, 3 mukadams, standby pool of 5 workers. Payment partner signed.</td><td>20+ paid crew-days; fill rate and show-up rate measured.</td></tr>
+    <tr><td class="n">Month 3</td><td>10 contractors across the Noida and Greater Noida belt. One construction union or NGO (e.g. YUVA, Aajeevika Bureau) uses our records for 90-day certificates.</td><td>300 worker-days a week; 70%+ of contractors book again within 2 weeks.</td></tr>
+    <tr><td class="n">Month 4-6</td><td>Raise a pre-seed round of ₹1 to 3 crore; open the next 3 chowks with the same playbook.</td><td>Investors see paying demand, not sign-up counts.</td></tr>
+  </table>
+  <p class="take">How we reach people: mukadams bring their whole crew (paid 2% per day); contractors are signed face to face at sites; workers hear about it at the chowk and only ever need to answer a phone call.</p>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>11</span></div>
+</section>
+
+<!-- 11 -->
+<section class="s">
+  <p class="k">The numbers we will be judged on</p>
+  <h2>We track demand, not sign-ups.</h2>
+  <div class="cols">
+    <table>
+      <tr><th>Pilot metric</th><th>Target</th></tr>
+      <tr><td>Fill rate: crews filled by 9 am</td><td class="n">90%+</td></tr>
+      <tr><td>Show-up rate</td><td class="n">90%+</td></tr>
+      <tr><td>Contractors who book again within 2 weeks</td><td class="n">70%+</td></tr>
+      <tr><td>Fee actually paid</td><td class="n">10%+ of wages</td></tr>
+      <tr><td>Workers paid the same day</td><td class="n">100%</td></tr>
+    </table>
+    <div>
+      <h3 style="font-size:14pt;margin:0 0 3mm">Risks we say out loud</h3>
+      <ul>
+        <li><b>Contractors refuse to pay up front.</b> Test in week 1; offer the guarantee only on prepaid bookings.</li>
+        <li><b>Mukadams feel replaced.</b> They are paid partners from day one.</li>
+        <li><b>Fake attendance.</b> Check-in codes, supervisor confirmation, ratings and spot checks.</li>
+        <li><b>Regulation.</b> Money held only by a licensed partner; no Aadhaar or PAN numbers stored (a crew lead only ticks "ID checked").</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>12</span></div>
+</section>
+
+<!-- 12 -->
+<section class="s">
+  <p class="k">What is built and working today</p>
+  <h2>The deck, the code, the video and the live app describe the same product.</h2>
+  <div class="cols">
+    <ul>
+      <li>Worker voice call: profile check, nearest-first job offers, accept or decline, 4-digit check-in code, payment check.</li>
+      <li>Contractor desk: voice-note booking into job cards, live crew list, code check-in, no-show replacement from standby, wage release, ratings.</li>
+      <li>Crew-lead portal: register workers, fill open requests with named workers, commission earned.</li>
+      <li>Reports: attendance and no-show analytics by site, pro-forma and final invoices, downloadable wage register, wage slips.</li>
+      <li>Worker record: verified days counting to 90, and a printable welfare-board certificate draft.</li>
+    </ul>
+    <div class="box">
+      <h3>How to run it</h3>
+      <p><b>docker compose up</b> starts the app with sample chowks, workers and contractors. No keys and no .env needed; .env.example lists every optional key.</p>
+      <p>Server: Node 24, Express, built-in SQLite. Web: React and Vite. 48 automated tests.</p>
+      <p>Live demo: kalkaam.onrender.com/#demo shows the worker's phone and the contractor's desk side by side.</p>
+    </div>
+  </div>
+  <p class="take">Kal Kaam: tomorrow's work, booked today in one phone call. The work record for India's construction workers.</p>
+  <div class="foot"><span>Kal Kaam · pitch deck</span><span>13</span></div>
+</section>
+
+</body>
+</html>
