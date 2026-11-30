@@ -81,7 +81,7 @@
 .lp-steps h3 { font-size: 26px; margin: 6px 0 10px; }
 .lp-steps p, .lp-grid p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink-muted); }
 .lp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.lp-grid > div { border-left: 6px solid var(--primary); background: var(--surface); border-radius: 6px 18px 18px 6px; padding: 22px 26px; }
+.lp-grid > div { border: 2px solid #fdba74; background: #fff7ed; border-radius: 18px; padding: 22px 26px; }
 .lp-grid h3 { margin: 0 0 8px; font-size: 22px; }
 
 .lp-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
