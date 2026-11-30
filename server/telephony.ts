@@ -96,7 +96,7 @@ export function phoneRouter(db: DatabaseSync): Router {
     const { to, worker_phone, pin: given } = req.body ?? {};
     if (typeof given !== 'string' || given.length !== pin.length || !timingSafeEqual(Buffer.from(given), Buffer.from(pin)))
       throw new HttpError(403, 'Wrong demo PIN');
-    if (typeof to !== 'string' || !E164.test(to)) throw new HttpError(400, 'to must be a phone number like +919876543210');
+    if (typeof to !== 'string' || !E164.test(to)) throw new HttpError(400, 'to must be a phone number like +91 followed by 10 digits');
     const as = typeof worker_phone === 'string' ? worker_phone : (process.env.DEMO_WORKER_PHONE ?? '');
     if (!db.prepare('SELECT 1 FROM worker WHERE phone = ?').get(as)) throw new HttpError(400, 'Unknown worker_phone');
 

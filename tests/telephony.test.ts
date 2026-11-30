@@ -48,7 +48,7 @@ test('an unregistered caller is treated as the demo worker', () => {
   ensureDemoJobs(db, TODAY);
   process.env.DEMO_WORKER_PHONE = '+910000000001';
   try {
-    const x = answer(db, BASE, '+919812345678', undefined, '', TODAY);
+    const x = answer(db, BASE, '+910000000998', undefined, '', TODAY);
     assert.match(x, /Ramesh/);
     assert.match(x, /as=%2B910000000001/);
   } finally {

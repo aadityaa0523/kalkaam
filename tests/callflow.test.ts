@@ -108,6 +108,6 @@ test('Bengali worker hears Bengali', () => {
 
 test('unknown number ends the call', () => {
   const db = setup();
-  const r = turn(db, { worker_phone: '+919999999999', text: '' }, TODAY);
+  const r = turn(db, { worker_phone: '+910000000999', text: '' }, TODAY);
   assert.equal(r.done, true);
 });
