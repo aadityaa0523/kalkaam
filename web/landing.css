@@ -85,6 +85,38 @@
   font-size: 20px;
 }
 
+.lp-nav-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lp-lang-select {
+  min-height: 40px;
+  max-width: 190px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid #0a0a0a;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 #0a0a0a;
+  cursor: pointer;
+}
+
+.app-lang-select {
+  min-height: 36px;
+  max-width: 130px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #0a0a0a;
+  background: #ffffff;
+  color: #0a0a0a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
 .lp-links {
   display: flex;
   align-items: center;
@@ -907,10 +939,15 @@
   text-decoration: none;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 60px;
   gap: 2px;
+  cursor: pointer;
   transition: transform 0.1s ease, background 0.1s ease;
 }
 
+.lp-lang-pill.active,
 .lp-lang-pill:hover {
   transform: translate(-1px, -1px);
   background: #fde047;

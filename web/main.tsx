@@ -2,13 +2,14 @@ import './styles.css';
 import './landing.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getLangMeta, isSupportedLang } from '../shared/languages.ts';
+import { getLangMeta, isSupportedLang, LANGUAGES } from '../shared/languages.ts';
 import type { Lang } from '../shared/types.ts';
 import { AdminPanel } from './AdminPanel.tsx';
 import { api, isMockMode, type ContractorSummary, type WorkerSummary } from './api.ts';
 import { Certificate } from './Certificate.tsx';
 import { Contractor } from './Contractor.tsx';
 import { CrewLead } from './CrewLead.tsx';
+import { getUiDict, useSiteLang } from './i18n.ts';
 import { Landing } from './Landing.tsx';
 import { LiveDemo } from './LiveDemo.tsx';
 import { RecordScreen } from './Record.tsx';
@@ -62,6 +63,8 @@ const langFromHash = (h: string): Lang | undefined => {
 };
 
 function App() {
+  const [siteLang, setSiteLang] = useSiteLang();
+  const t = getUiDict(siteLang);
   const [route, setRoute] = useState<Route>(routeOf(window.location.hash));
   const [tab, setTab] = useState<Tab>(() => tabFromHash(window.location.hash) ?? 'call');
   const [hashLang, setHashLang] = useState<Lang | undefined>(() => langFromHash(window.location.hash));
@@ -158,17 +161,29 @@ function App() {
           <a className="brand" href="#">
             <img className="lp-brand-img" src="/kalkaam-logo.jpg" alt="" width="34" height="34" />
             <div>
-              <span className="brand-hi">कल काम</span>
-              <span className="brand-en">Kal Kaam · Voice Work Exchange</span>
+              <span className="brand-hi">{t.brandSub}</span>
+              <span className="brand-en">Kal Kaam · 30 Languages</span>
             </div>
           </a>
           <div className="header-badges">
+            <select
+              className="app-lang-select"
+              aria-label="App language (30 Indian languages)"
+              value={siteLang}
+              onChange={(e) => setSiteLang(e.target.value as Lang)}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.native}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               className="admin-pill-btn"
               onClick={() => setTab(tab === 'admin' ? 'call' : 'admin')}
             >
-              {tab === 'admin' ? '← ऐप · Back' : 'एडमिन · Admin'}
+              {tab === 'admin' ? `← ${t.app.backBtn}` : t.app.adminBtn}
             </button>
             {serverStatus === 'mock' && <span className="pill pill-mock">मॉक डेमो · Mock</span>}
             {serverStatus === 'live' && <span className="pill pill-live">लाइव · Live</span>}
@@ -237,7 +252,7 @@ function App() {
           </div>
         )}
 
-        {tab === 'call' && <WorkerCall worker={currentWorker} initialLang={hashLang} />}
+        {tab === 'call' && <WorkerCall worker={currentWorker} initialLang={hashLang ?? siteLang} />}
 
         {tab === 'contractor' && <Contractor contractor={currentContractor} />}
 
@@ -261,8 +276,7 @@ function App() {
           onClick={() => setTab('call')}
           aria-current={tab === 'call' ? 'page' : undefined}
         >
-          <span className="hi-main">कॉल</span>
-          <span className="en-sub">Worker Call</span>
+          <span className="hi-main">{t.app.tabCall}</span>
         </button>
         <button
           type="button"
@@ -270,8 +284,7 @@ function App() {
           onClick={() => setTab('contractor')}
           aria-current={tab === 'contractor' ? 'page' : undefined}
         >
-          <span className="hi-main">ठेकेदार</span>
-          <span className="en-sub">Contractor</span>
+          <span className="hi-main">{t.app.tabContractor}</span>
         </button>
         <button
           type="button"
@@ -279,8 +292,7 @@ function App() {
           onClick={() => setTab('crew')}
           aria-current={tab === 'crew' ? 'page' : undefined}
         >
-          <span className="hi-main">मुकादम</span>
-          <span className="en-sub">Crew lead</span>
+          <span className="hi-main">{t.app.tabCrew}</span>
         </button>
         <button
           type="button"
@@ -288,8 +300,7 @@ function App() {
           onClick={() => setTab('record')}
           aria-current={tab === 'record' || tab === 'certificate' ? 'page' : undefined}
         >
-          <span className="hi-main">रिकॉर्ड</span>
-          <span className="en-sub">Record</span>
+          <span className="hi-main">{t.app.tabRecord}</span>
         </button>
       </nav>
     </div>

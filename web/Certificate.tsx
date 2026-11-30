@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CertificateData } from '../shared/types.ts';
 import { api, type WorkerSummary } from './api.ts';
+import { getUiDict, useSiteLang } from './i18n.ts';
 
 interface CertificateProps {
   worker: WorkerSummary;
@@ -8,6 +9,8 @@ interface CertificateProps {
 }
 
 export function Certificate({ worker, onBack }: CertificateProps) {
+  const [siteLang] = useSiteLang();
+  const t = getUiDict(siteLang);
   const [data, setData] = useState<CertificateData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
@@ -62,13 +65,13 @@ export function Certificate({ worker, onBack }: CertificateProps) {
       <div className="cert-actions no-print">
         <button type="button" className="btn-secondary" onClick={onBack}>
           <span className="bilingual-center">
-            <span className="hi-main">वापस रिकॉर्ड देखें</span>
+            <span className="hi-main">{t.app.certBack}</span>
             <span className="en-sub">Back to Record</span>
           </span>
         </button>
         <button type="button" className="btn-primary" onClick={() => window.print()}>
           <span className="bilingual-center">
-            <span className="hi-main">प्रिंट / PDF सेव करें</span>
+            <span className="hi-main">{t.app.certPrint}</span>
             <span className="en-sub">Print / Save A4 PDF</span>
           </span>
         </button>

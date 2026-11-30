@@ -197,6 +197,11 @@ export function WorkerCall({ worker, initialLang, onTurnComplete }: WorkerCallPr
     setSpeaking(false);
   }, []);
 
+  // Sync with site-wide language picker when idle
+  useEffect(() => {
+    if (initialLang && !inCall) setLang(initialLang);
+  }, [initialLang, inCall]);
+
   // Reset call when demo worker changes
   useEffect(() => {
     cleanupAudio();
